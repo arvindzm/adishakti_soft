@@ -1,0 +1,501 @@
+@model RealEstateRegalSpace.Models.Plot
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Payment Receipt - CRYSTAL STAR INFRA DEVELOPERS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #b7865d;
+            --dark: #000000;
+            --border: #1a1a1a;
+            --light-bg: #f9f9f9;
+        }
+
+        @@page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            color: #1a1a1a;
+            line-height: 1.5;
+        }
+
+        .no-print-zone {
+            background: #fff;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .btn-print {
+             background: #b7865d;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 16px;
+            text-transform: uppercase;
+        }
+
+        .receipt-container {
+            width: 210mm;
+            margin: 0 auto;
+        }
+
+        .receipt-box {
+            background: #fff;
+            border: 4px double var(--border);
+            padding: 40px;
+            position: relative;
+            width: 200mm;
+            margin: 0 auto;
+            height: auto;
+            min-height: 280mm;
+            page-break-after: always;
+            overflow: visible;
+            display: block;
+        }
+
+        .receipt-box:last-child {
+            page-break-after: auto;
+            margin-bottom: 0;
+        }
+
+        /* Header Layout */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .logo-box {
+            width: 120px;
+        }
+
+        .logo-box img {
+            width: 110px;
+            height: auto;
+        }
+
+        .company-header {
+            text-align: center;
+        }
+
+        .company-header h1 {
+            margin: 0;
+              color: #b7865d;
+            text-transform: uppercase;
+            font-weight: 800;
+           
+        }
+
+        .company-header p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .header-bottom {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+            margin-bottom: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .receipt-title-box {
+             background: #f5d9ad;
+    color: #000000;
+    text-align: center;
+    padding: 12px;
+    margin-bottom: 25px;
+        }
+
+        .receipt-title-box h2 {
+            margin: 0;
+            font-size: 15px;
+            letter-spacing: 5px;
+            font-weight: 700;
+        }
+
+        /* Top Info Grid */
+        .top-info {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .top-info td {
+            font-size: 12px;
+            padding: 8px 0;
+        }
+
+        .label-text {
+            font-weight: 700;
+            color: #444;
+        }
+
+        .value-text {
+            border-bottom: 1px dashed #666;
+            padding: 0 10px;
+            font-weight: 700;
+        }
+
+        /* Information Section Table */
+        .section-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .section-table th {
+            background: #eee;
+            text-align: left;
+            padding: 8px 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            border: 1px solid var(--border);
+            width: 30%;
+        }
+
+        .section-table td {
+             padding: 8px 15px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-weight: 400;
+        }
+
+        .section-header {
+            background: #f0f0f0;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 6px 15px;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            text-transform: uppercase;
+        }
+
+        /* Payment Breakdown */
+        .payment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .payment-table th {
+            background: #f8f8f8;
+            padding: 10px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .payment-table td {
+            padding: 10px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .total-row {
+            background: #eee;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        /* Amount in Words Box */
+        .words-box {
+            border: 1px solid var(--border);
+            padding: 15px;
+            margin-bottom: 20px;
+            background: var(--light-bg);
+            font-style: italic;
+        }
+
+        .words-box strong {
+            font-style: normal;
+            text-transform: uppercase;
+            font-size: 12px;
+            color: #555;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Footer Layout */
+        .footer-wrap {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+        }
+
+        .stamp-area {
+            width: 70px;
+            height: 90px;
+            border: 1px dashed #666;
+            text-align: center;
+            font-size: 9px;
+            padding-top: 35px;
+            color: #888;
+        }
+
+        .sign-area {
+            text-align: center;
+        }
+
+        .sign-line {
+            border-top: 1px solid #000;
+            margin-top: 90px;
+            padding-top: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .copy-tag {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            border: 2px solid #000;
+            padding: 5px 15px;
+            font-weight: 800;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .conditions {
+            margin-top: 40px;
+            font-size: 11.5px;
+            color: #333;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .conditions strong {
+            display: block;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 13px;
+            color: #000;
+        }
+
+        .conditions ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .conditions li {
+            margin-bottom: 3px;
+        }
+
+        @@media print {
+            body { 
+                background: white !important; 
+                margin: 0;
+                padding: 0;
+            }
+            .no-print-zone { display: none !important; }
+            .receipt-container { margin: 0; width: 100%; }
+            .receipt-box { 
+                border: 4px double #000; 
+                height: auto !important;
+                min-height: 100%; /* Goal height */
+                page-break-after: always !important;
+                overflow: visible !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print-zone">
+        <button class="btn-print" onclick="window.print();">
+            <i class="fas fa-print"></i> Generate Official Receipts (2 Pages)
+        </button>
+    </div>
+
+    <div class="receipt-container">
+        @renderReceipt("OFFICE COPY")
+        @renderReceipt("CUSTOMER COPY")
+    </div>
+
+    @helper renderReceipt(string copyType) {
+        <div class="receipt-box">
+            <div class="copy-tag">@copyType</div>
+            
+            <table class="header-table">
+                <tr>
+                    <td class="logo-box">
+                        <img src="/files/assets/images/logo-black.png" alt="Company Logo">
+                    </td>
+                    <td class="company-header">
+                        <h1>CRYSTAL STAR INFRA DEVELOPERS</h1>
+                        <p><strong>Corporate Office:</strong> 132, 1st Floor, Sector-J/6, Sushant Golf City, Lucknow, UP-226030</p>
+                        <p><strong>Contact:</strong> +91-8175928000 | <strong>Email:</strong> info@crystalstarinfradevelopers.com</p>
+                        <p><strong>Website:</strong> www.crystalstarinfradevelopers.com</p>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="header-bottom">
+                <span><strong>PAN NO:</strong> XXXXXX000X</span>
+                <span><strong>GST NO:</strong> 09XXXXX0000X1ZX</span>
+                <span><strong>CIN:</strong> U70109UP2024PTCXXXXXX</span>
+            </div>
+
+            <div class="receipt-title-box">
+                <h2>OFFICIAL RECEIPT</h2>
+            </div>
+
+            <table class="top-info">
+                <tr>
+                    <td width="30%"><span class="label-text">RECEIPT NO:</span> <span class="value-text">@ViewBag.ReceiptNo</span></td>
+                    <td width="40%" align="center"><span class="label-text">CUSTOMER ID:</span> <span class="value-text">@ViewBag.CustomerID</span></td>
+                    <td width="30%" align="right"><span class="label-text">DATE:</span> <span class="value-text">@ViewBag.DepositeDate</span></td>
+                </tr>
+            </table>
+
+            <div class="section-header">Customer Details</div>
+            <table class="section-table">
+                <tr>
+                    <th>Customer Name</th>
+                    <td>@ViewBag.CustomerName</td>
+                </tr>
+                <tr>
+                    <th>S/O, D/O, W/O</th>
+                    <td>@ViewBag.FathersName (@ViewBag.Relation)</td>
+                </tr>
+                <tr>
+                    <th>Contact Number</th>
+                    <td>@ViewBag.CustomerContact</td>
+                </tr>
+                <tr>
+                    <th>Residential Address</th>
+                    <td>@ViewBag.Address, @ViewBag.City, @ViewBag.State - @ViewBag.Pincode</td>
+                </tr>
+            </table>
+
+            <div class="section-header">Property Information</div>
+            <table class="section-table">
+                <tr>
+                    <th>Project Name</th>
+                    <td>@ViewBag.ProjectName</td>
+                </tr>
+                <tr>
+                    <th>Sector / Block</th>
+                    <td>@ViewBag.SectorName / @ViewBag.BlockName</td>
+                </tr>
+                <tr>
+                    <th>Unit / Plot No.</th>
+                    <td>@ViewBag.PlotNumber</td>
+                </tr>
+                <tr>
+                    <th width="30%">Area (Sq. Ft.)</th>
+                    <td width="20%">@ViewBag.PlotArea Sq. Ft.</td>
+                    <th width="30%">Rate (Per Sq. Ft.)</th>
+                    <td width="20%">&#8377; @ViewBag.Rate</td>
+                </tr>
+            </table>
+
+            <div class="section-header">Payment Breakdown</div>
+            <table class="payment-table">
+                <tr>
+                    <th>Description</th>
+                    <th style="text-align: right;">Amount (&#8377;)</th>
+                </tr>
+                <tr>
+                    <td>Total Property Value (Base + PLC + Others)</td>
+                    <td align="right">@ViewBag.TotalAMount</td>
+                </tr>
+                <tr>
+                    <td><strong>Amount Received (This Transaction)</strong></td>
+                    <td align="right"><strong>@ViewBag.PaidAmount</strong></td>
+                </tr>
+                <tr class="total-row">
+                    <td>Total Amount Received (Cumulative)</td>
+                    <td align="right">@ViewBag.TotalPaidAmount</td>
+                </tr>
+                <tr>
+                    <td style="color: #c00;">Remaining Balance Amount</td>
+                    <td align="right" style="color: #c00;">@ViewBag.BalanceAmt</td>
+                </tr>
+            </table>
+
+            <div class="words-box">
+                <strong>Amount in words:</strong>
+                Rupees @ViewBag.AmountInWords Only.
+            </div>
+
+            <div class="section-header">Transaction Details</div>
+            <table class="section-table">
+                <tr>
+                    <th width="25%">Payment Mode</th>
+                    <td width="25%">@ViewBag.PaymentMode</td>
+                    <th width="25%">Ref/CHQ No.</th>
+                    <td width="25%">@(!string.IsNullOrEmpty(ViewBag.TransactionNo) ? ViewBag.TransactionNo : "N/A")</td>
+                </tr>
+                <tr>
+                    <th>Bank Name</th>
+                    <td colspan="3">@(ViewBag.BankName ?? "CASH")</td>
+                </tr>
+            </table>
+
+            <div class="footer-wrap">
+                <div class="stamp-area">
+                    AFFIX<br>REVENUE<br>STAMP
+                </div>
+                <div class="sign-area">
+                    <div class="sign-line">Customer's Signature</div>
+                </div>
+                <div class="sign-area">
+                    <p style="margin-bottom: 20px; font-weight: 800; font-size: 13px; color: #b7865d;">For CRYSTAL STAR INFRA DEVELOPERS</p>
+                    <div class="sign-line">Authorised Signatory</div>
+                </div>
+            </div>
+
+            <div class="conditions">
+                <strong>Remarks / Terms:</strong>
+                <ul>
+                    <li>Applicant shall be liable/responsible for any payment made by him from any third party account.</li>
+                    <li>This report is not transferable unless consented by the company.</li>
+                    <li>This report does not confirm the booking/allotment of the unit which would be subject to availability.</li>
+                    <li>Please keep this document in safe custody & in case the same is lost/misplaced, please inform immediately.</li>
+                    <li>This money is subject to realization of Payment Mode.</li>
+                </ul>
+                <p style="font-size: 10px; margin-top: 10px; color: #666; text-align: center;">THIS IS A SYSTEM GENERATED RECEIPT, HENCE DOES NOT REQUIRE ANY PHYSICAL SIGNATURE / SEAL.</p>
+            </div>
+        </div>
+    }
+
+</body>
+</html>

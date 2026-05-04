@@ -1,0 +1,632 @@
+@model RealEstateRegalSpace.Models.Master
+
+@{
+    ViewBag.Title = "Plot Availability";
+    Layout = null;
+}
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Plot Availability | CRYSTAL STAR INFRA DEVELOPERS</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #b7865d;
+            --accent-color: #8e6645;
+            --bg-light: #fcf8f1;
+            --available: #198754;
+            --hold: #fd7e14;
+            --booked: #dc3747;
+            --allotted: #b7865d;
+            --cancelled: #000000;
+            --border-radius: 20px;
+            --box-shadow: 0 15px 40px rgba(183, 134, 93, 0.1);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fcf8f1;
+            color: #2c3e50;
+            padding: 40px 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @@keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-up { animation: scaleIn 0.8s ease-out forwards; }
+
+        .main-card {
+            background: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: none;
+            overflow: hidden;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .card-header-premium {
+            background: linear-gradient(135deg, #1a120c 0%, #b7865d 100%);
+            color: #fff;
+            padding: 45px 30px;
+            border: none;
+            text-align: center;
+        }
+
+        .card-header-premium img {
+            max-width: 170px;
+            margin-bottom: 20px;
+        }
+
+        .card-header-premium h2 {
+            font-weight: 800;
+            font-size: 2rem;
+            margin-bottom: 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .filter-section {
+            padding: 40px;
+            background: #fff;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .form-control {
+            height: 52px;
+            border-radius: 12px;
+            border: 2px solid #f1e4d8;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: #fffbf8;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(183, 134, 93, 0.15);
+            background: #fff;
+        }
+
+        label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #475569;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: #fff;
+            height: 52px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: var(--transition);
+            width: 100%;
+            border: none;
+            box-shadow: 0 10px 20px rgba(183, 134, 93, 0.2);
+        }
+
+        .btn-search:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(183, 134, 93, 0.3);
+            color: #fff;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 20px 40px;
+            background: #fff;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .stat-box {
+            background: #fff;
+            border-radius: 15px;
+            padding: 15px;
+            border-bottom: 4px solid #eee;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .stat-count {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-legend {
+            padding: 25px 40px;
+            background: #fffbf8;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+
+        .bg-available { background: var(--available); }
+        .bg-hold { background: var(--hold); }
+        .bg-booked { background: var(--booked); }
+        .bg-allotted { background: var(--allotted); }
+
+        .plot-container {
+            padding: 50px 40px;
+            min-height: 450px;
+        }
+
+        .block-header {
+            width: 100%;
+            padding: 15px 25px;
+            background: #fdf7f1;
+            border-radius: 12px;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 40px 0 20px 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            border-left: 6px solid var(--primary-color);
+        }
+
+        .plot-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 11px;
+        }
+
+        .plot-box {
+            width: 75px;
+            height: 65px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none !important;
+            border: 2px solid rgba(255,255,255,0.2);
+            opacity: 0;
+            animation: scaleIn 0.5s ease-out forwards;
+        }
+
+        .plot-box i { font-size: 0.75rem; margin-top: 5px; opacity: 0.8; }
+
+        .plot-box:hover {
+            transform: scale(1.15) translateY(-8px);
+            z-index: 10;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            color: #fff;
+        }
+
+        .plot-box.available { background: linear-gradient(135deg, #198754 0%, #157347 100%); }
+        .plot-box.booked { background: linear-gradient(135deg, #dc3747 0%, #a71d2a 100%); }
+        .plot-box.hold { background: linear-gradient(135deg, #fd7e14 0%, #ca6510 100%); }
+        .plot-box.allotted { background: linear-gradient(135deg, #b7865d 0%, #8e6645 100%); }
+        .plot-box.cancelled { background: linear-gradient(135deg, #000000 0%, #333333 100%); }
+
+        /* Side Detail Panel */
+        .detail-panel {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 400px;
+            height: 100vh;
+            background: #fff;
+            box-shadow: -10px 0 50px rgba(0,0,0,0.15);
+            z-index: 2000;
+            transition: all 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-panel.active { right: 0; }
+
+        .panel-header {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 40px 30px;
+            position: relative;
+        }
+
+        .panel-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: 0.3s;
+        }
+
+        .panel-close:hover { opacity: 1; transform: rotate(90deg); }
+
+        .panel-body {
+            padding: 30px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .info-card {
+            background: #fffbf8;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #f1e4d8;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-value i { color: var(--primary-color); margin-right: 12px; width: 20px; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            z-index: 1999;
+            display: none;
+            backdrop-filter: blur(5px);
+        }
+
+        .overlay.active { display: block; }
+
+        @@media (max-width: 768px) {
+            .detail-panel { width: 100%; right: -100%; }
+            .plot-box { width: 60px; height: 55px; }
+              .plot-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px !important;
+        }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="pageOverlay" onclick="closePanel()"></div>
+
+    <div class="detail-panel" id="plotPanel">
+        <div class="panel-header">
+            <span class="panel-close" onclick="closePanel()">&times;</span>
+            <h3 class="mb-1">Plot Details</h3>
+            <div id="panelPlotNumber" class="h2 font-weight-bold">---</div>
+            <div id="panelStatus" class="status-badge">---</div>
+        </div>
+        <div class="panel-body">
+            <div class="info-card">
+                <span class="info-label">Site & Sector</span>
+                <div class="info-value"><i class="fas fa-map-marker-alt"></i> <span id="panelSite">---</span></div>
+                <div class="info-value mt-2"><i class="fas fa-layer-group"></i> <span id="panelSector">---</span></div>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Property Dimensions</span>
+                <div class="info-value"><i class="fas fa-vector-square"></i> <span id="panelArea">---</span></div>
+                <div class="info-value mt-2"><i class="fas fa-cube"></i> <span id="panelBlock">---</span></div>
+            </div>
+
+            <div class="info-card" id="pricingCard">
+                <span class="info-label">Pricing Details</span>
+                <div class="info-value text-primary"><i class="fas fa-tag"></i> <span id="panelRate">---</span></div>
+                <div class="info-value text-success mt-2 font-weight-bold" style="font-size: 1.4rem;">
+                    <i class="fas fa-money-bill-wave"></i> <span id="panelAmount">---</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <span class="info-label">Additional Features / PLC</span>
+                <div class="info-value text-muted"><i class="fas fa-star"></i> <span id="panelPLC">N/A</span></div>
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("PlotAvailbility", "Home", FormMethod.Post, new { @id = "form1" }))
+    {
+        <div class="container">
+            <div class="main-card animate-up">
+                <div class="card-header-premium">
+                    <a href="/">
+                        <img src="~/files/assets/images/logo.png" alt="Logo" />
+                    </a>
+                    <h2><i class="fas fa-th mr-2"></i> Plot Inventory Matrix</h2>
+                </div>
+
+                <div class="filter-section">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label>Select Site</label>
+                            @Html.DropDownListFor(m => m.SiteID, new SelectList(ViewBag.ddlSite, "Value", "Text"), new { @class = "form-control", @onchange = "onSiteChange();" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Select Sector</label>
+                            @Html.DropDownListFor(m => m.SectorID, new SelectList(ViewBag.ddlSector, "Value", "Text"), new { @class = "form-control", @onchange = "onSectorChange();" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Select Block</label>
+                            @Html.DropDownListFor(m => m.BlockID, new SelectList(ViewBag.ddlBlock, "Value", "Text"), new { @class = "form-control" })
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Plot Status</label>
+                            @Html.DropDownListFor(m => m.PlotStatus, new List<SelectListItem> {
+                                new SelectListItem { Text = "All Plots", Value = "" },
+                                new SelectListItem { Text = "Available", Value = "A" },
+                                new SelectListItem { Text = "On Hold", Value = "H" },
+                                new SelectListItem { Text = "Booked", Value = "B" },
+                                new SelectListItem { Text = "Allotted", Value = "AL" },
+                                new SelectListItem { Text = "Cancelled", Value = "C" }
+                            }, new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12 text-center">
+                            <button type="submit" class="btn btn-search px-5">
+                                <i class="fas fa-search mr-2"></i> Show Availability
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    @{
+                        int total = 0, avail = 0, hld = 0, bkd = 0, alt = 0, can = 0;
+                        if (Model != null && Model.lstPlot != null)
+                        {
+                            total = Model.lstPlot.Count;
+                            avail = Model.lstPlot.Count(x => x.PlotStatus == "Available");
+                            hld = Model.lstPlot.Count(x => x.PlotStatus == "Hold");
+                            bkd = Model.lstPlot.Count(x => x.PlotStatus == "Booked");
+                            alt = Model.lstPlot.Count(x => x.PlotStatus == "Allotted");
+                            can = Model.lstPlot.Count(x => x.PlotStatus == "Cancelled");
+                        }
+                    }
+                    <div class="row">
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box" style="border-color: #64748b;">
+                                <span class="stat-count">@total</span>
+                                <span class="stat-label">Total</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box" style="border-color: var(--available);">
+                                <span class="stat-count text-success">@avail</span>
+                                <span class="stat-label">Available</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box" style="border-color: #dc3747;">
+                                <span class="stat-count text-danger">@bkd</span>
+                                <span class="stat-label">Booked</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box" style="border-color: var(--hold);">
+                                <span class="stat-count text-warning">@hld</span>
+                                <span class="stat-label">On Hold</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box" style="border-color: var(--allotted);">
+                                <span class="stat-count" style="color: var(--allotted);">@alt</span>
+                                <span class="stat-label">Registered</span>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2 mb-3">
+                            <div class="stat-box" style="border-color: #000000;">
+                                <span class="stat-count" style="color: #000000;">@can</span>
+                                <span class="stat-label">Cancelled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-legend">
+                    <div class="legend-item"><div class="legend-box bg-available"></div> Available</div>
+                    <div class="legend-item"><div class="legend-box bg-hold"></div> On Hold</div>
+                    <div class="legend-item"><div class="legend-box bg-booked"></div> Booked</div>
+                    <div class="legend-item"><div class="legend-box bg-allotted"></div> Registered</div>
+                </div>
+
+                <div class="plot-container">
+                    @* Strictly only show the grid AFTER a search (POST) *@
+                    @if (IsPost && Model != null && Model.lstPlot != null && Model.lstPlot.Count > 0)
+                    {
+                        <div class="plot-grid">
+                            @for (int i = 0; i < Model.lstPlot.Count; i++)
+                            {
+                                var item = Model.lstPlot[i];
+                                string sClass = "available";
+                                string sIcon = "fa-check-circle";
+                                
+                                if (item.PlotStatus == "Booked") { sClass = "booked"; sIcon = "fa-lock"; }
+                                else if (item.PlotStatus == "Hold") { sClass = "hold"; sIcon = "fa-clock"; }
+                                else if (item.PlotStatus == "Allotted") { sClass = "allotted"; sIcon = "fa-user-check"; }
+                                else if (item.PlotStatus == "Cancelled") { sClass = "cancelled"; sIcon = "fa-times-circle"; }
+
+                                <div class="plot-box @sClass" 
+                                     style="animation-delay: @((i % 40) * 0.02)s"
+                                     onclick="showDetails({
+                                         num: '@item.PlotNumber',
+                                         status: '@item.PlotStatus',
+                                         site: '@item.SiteName',
+                                         sector: '@item.SectorName',
+                                         block: '@item.BlockName',
+                                         area: '@item.PlotArea',
+                                         rate: '@item.PlotRate',
+                                         amount: '@item.PlotAmount',
+                                         plc: '@(string.IsNullOrEmpty(item.PLCCharge) || item.PLCCharge == "0" ? "N/A" : item.PLCCharge)'
+                                     })">
+                                    <span>@item.PlotNumber</span>
+                                    <i class="fas @sIcon"></i>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else if (IsPost && Model != null)
+                    {
+                        <div class="text-center py-5 text-muted animate-up">
+                            <i class="fas fa-search-minus fa-4x mb-4 opacity-50"></i>
+                            <h4>No Plots Found</h4>
+                            <p>Please adjust your filters to see plot availability.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script>
+        function showDetails(data) {
+            if(data.status == 'Booked') {
+                alert("Sorry! This Plot No. " + data.num + " is already Booked.");
+                $('#pricingCard').hide();
+            } else {
+                $('#pricingCard').show();
+            }
+
+            $('#panelPlotNumber').text(data.num);
+            $('#panelStatus').text(data.status).removeClass().addClass('status-badge');
+            
+            if(data.status == 'Available') $('#panelStatus').addClass('bg-success text-white');
+            else if(data.status == 'Booked') $('#panelStatus').addClass('bg-danger text-white');
+            else if(data.status == 'Hold') $('#panelStatus').addClass('bg-warning text-dark');
+            else if(data.status == 'Cancelled') $('#panelStatus').addClass('bg-dark text-white');
+            else $('#panelStatus').addClass('bg-primary text-white');
+
+            $('#panelSite').text(data.site || 'N/A');
+            $('#panelSector').text(data.sector || 'N/A');
+            $('#panelArea').text(data.area + ' Sq/Ft');
+            $('#panelBlock').text(data.block);
+            $('#panelRate').text('Rs. ' + data.rate + ' / SqFt');
+            $('#panelAmount').text('Rs. ' + data.amount);
+            $('#panelPLC').text(data.plc);
+
+            $('#plotPanel').addClass('active');
+            $('#pageOverlay').addClass('active');
+        }
+
+        function closePanel() {
+            $('#plotPanel').removeClass('active');
+            $('#pageOverlay').removeClass('active');
+        }
+
+        function onSiteChange() {
+            var value = $('#SiteID').val();
+            $.ajax({
+                url: "/Home/GetSiteDetails",
+                type: "Get",
+                dataType: "JSON",
+                data: { SiteID: value },
+                success: function (data) {
+                    if (data.Result == "yes") {
+                        $("#SectorID").empty().append($('<option></option>').val(0).html('Select Sector'));
+                        $.each(data.ddlSector, function (index, sc) {
+                            $("#SectorID").append($('<option></option>').val(sc.Value).html(sc.Text));
+                        });
+                    } else {
+                        $("#SectorID").empty();
+                    }
+                }
+            });
+        }
+
+        function onSectorChange() {
+            var siteID = $('#SiteID').val();
+            var sectorID = $('#SectorID').val();
+            $.ajax({
+                url: '/Home/GetBlockList', type: 'post', dataType: 'json',
+                data: { 'SiteID': siteID, 'sectorID': sectorID },
+                success: function (data) {
+                    $("#BlockID").empty().append($('<option></option>').val(0).html('Select Block'));
+                    $.each(data.lstBlock, function (index, bc) {
+                        $("#BlockID").append($('<option></option>').val(bc.Value).html(bc.Text));
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

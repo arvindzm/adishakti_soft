@@ -1,0 +1,431 @@
+@model RealEstateRegalSpace.Models.Login
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Login | Crystal Star Infra Developers</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    
+    <link rel="icon" href="~/files/assets/images/logo.png" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="../files/bower_components/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../files/assets/icon/font-awesome/css/font-awesome.min.css">
+    
+    <style>
+        :root {
+            --primary-purple: #b7865d;
+            --primary-hover: #8e6645;
+            --primary-light: rgba(183, 134, 93, 0.1);
+            --text-dark: #333;
+            --text-muted: #999;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header Section */
+        .header-bg {
+            background: linear-gradient(rgba(26, 18, 12, 0.9), rgba(183, 134, 93, 0.7)), url('@Url.Content("~/files/assets/images/login_bg.png")');
+            background-size: cover;
+            background-position: center;
+            height: 450px;
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            color: white;
+            text-align: center;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .header-svg-curve {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            line-height: 0;
+            z-index: 2;
+        }
+
+        .header-svg-curve svg {
+            width: 100%;
+            height: 120px;
+        }
+
+        .header-logo {
+            width: 100px;
+            margin-bottom: 15px;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .header-subtitle {
+            font-size: 1rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .welcome-badge {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 10px 30px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Content Section with Grid */
+        .content-section {
+            position: relative;
+            background: white;
+            width: 100%;
+            min-height: 600px;
+            z-index: 0;
+        }
+
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, #f2f2f2 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, #f2f2f2 1.5px, transparent 1.5px);
+            background-size: 60px 60px;
+            z-index: -1;
+        }
+
+        /* Login Card */
+        .login-card-container {
+            position: absolute;
+            top: 300px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.06);
+            padding: 60px 45px;
+            text-align: center;
+            border: 1px solid #f0f0f0;
+            position: relative;
+        }
+
+        /* 3D Character */
+        .character-box {
+      position: absolute;
+    right: -307px;
+    bottom: -123px;
+    width: 375px;
+    pointer-events: none;
+    display: block;
+        }
+
+        @@media (max-width: 1150px) {
+            .character-box { display: none; }
+        }
+
+        .card-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+            letter-spacing: -1px;
+        }
+
+        .card-subtitle {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        /* Form Controls */
+        .form-group {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: #444;
+            margin-bottom: 12px;
+            display: block;
+            text-transform: capitalize;
+        }
+
+        .form-input {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            height: 50px;
+            padding: 10px 15px;
+            width: 100%;
+            font-size: 0.95rem;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 4px rgba(106, 27, 154, 0.05);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #ccc;
+            font-size: 0.85rem;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            font-size: 0.85rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            color: #999;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .checkbox-label input {
+            margin-right: 10px;
+            width: 16px;
+            height: 16px;
+        }
+
+        .forgot-link {
+            color: var(--primary-purple);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* Button */
+        .btn-login {
+            background-color: var(--primary-purple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            height: 55px;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(183, 134, 93, 0.3);
+        }
+
+        .btn-login:hover {
+           background-color: var(--primary-hover);
+    transform: translateY(-1px);
+    color: #000;
+        }
+
+        .errortext {
+            border: 1px solid #ff5252 !important;
+        }
+
+        .alert-custom {
+            margin-top: 25px;
+            border-radius: 8px;
+            background-color: #fff1f0;
+            border: none;
+            border-left: 4px solid #ff4d4f;
+            color: #111;
+            font-size: 0.85rem;
+            padding: 15px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-custom i {
+            color: #ff4d4f;
+            margin-right: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-bg">
+        <img src="~/files/assets/images/logo.png" alt="Logo" class="header-logo" onerror="this.src='https://via.placeholder.com/100?text=Logo'">
+        <h1 class="header-title">Welcome to Crystal Star Infra Developers</h1>
+        <p class="header-subtitle">Building Dreams, Delivering Excellence</p>
+        
+        <div class="header-svg-curve">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+                <path d="M0,120 L1440,120 L1440,0 C1080,120 360,120 0,0 L0,120 Z" fill="#ffffff"></path>
+            </svg>
+        </div>
+    </header>
+
+    <div class="content-section">
+        <div class="grid-bg"></div>
+    </div>
+
+    <div class="login-card-container">
+        <div class="login-card">
+            <h2 class="card-title">LogIn</h2>
+            <p class="card-subtitle">Please login to admin dashboard</p>
+
+            @using (Html.BeginForm("Login", "Home", FormMethod.Post, new { @id = "form1", enctype = "multipart/form-data" }))
+            {
+                <div class="form-group">
+                    <label class="form-label">Email/Username*</label>
+                    @Html.TextBoxFor(m => m.loginId, new { @class = "form-input", @placeholder = "admin@gmail.com", @id = "loginId" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password*</label>
+                    <div class="password-wrapper">
+                        @Html.PasswordFor(m => m.password, new { @class = "form-input", @placeholder = "........", @id = "passwordField" })
+                        <i class="fa fa-eye toggle-password" id="toggleIcon" onclick="togglePassword()"></i>
+                    </div>
+                </div>
+
+                <div class="form-footer">
+                    <label class="checkbox-label">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <a href="#" class="forgot-link" data-toggle="modal" data-target="#myModal">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-login" onclick="return fvalidate();">Login</button>
+
+                if (TempData["Login"] != null)
+                {
+                    <div class="alert alert-danger alert-custom">
+                        <i class="fa fa-exclamation-circle"></i> @TempData["Login"]
+                    </div>
+                }
+            }
+
+            <div class="character-box">
+                <img src="~/files/assets/images/man.png" alt="Character" style="width: 100%;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal fade" id="myModal" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 15px; border: none;">
+                <div class="modal-header" style="border: none; padding-bottom: 0;">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <h4 class="mb-3 font-weight-bold">Forgot Password?</h4>
+                    <p class="text-muted mb-4 small">Enter your Login ID to get your password.</p>
+                    <input type="text" class="form-input mb-4" placeholder="Enter Login ID" id="login" />
+                    <button type="button" class="btn-login" onclick="return getpassword();">Get Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="../files/bower_components/jquery/js/jquery.min.js"></script>
+    <script type="text/javascript" src="../files/bower_components/bootstrap/js/bootstrap.min.js"></script>
+
+    <script>
+        function fvalidate() {
+            $(".errortext").removeClass("errortext");
+            var isValid = true;
+            if ($('#loginId').val() == '') {
+                $("#loginId").addClass('errortext');
+                $('#loginId').focus();
+                isValid = false;
+            }
+            if ($('#passwordField').val() == '') {
+                $("#passwordField").addClass('errortext');
+                if(isValid) $('#passwordField').focus();
+                isValid = false;
+            }
+            return isValid;
+        }
+
+        function getpassword() {
+            if ($('#login').val() == '') {
+                $("#login").addClass('errortext');
+                $('#login').focus();
+                return false;
+            }
+            $.ajax({
+                url: "/Home/GetPassword",
+                type: "GET",
+                dataType: "JSON",
+                data: { LoginId: $("#login").val() },
+                success: function (data) {
+                    if (data.Result == "1") {
+                        alert("Password sent to your registered mobile number.");
+                        $('#myModal').modal('hide');
+                    }
+                    else {
+                        alert("Invalid Login ID");
+                    }
+                }
+            });
+        }
+
+        function togglePassword() {
+            var password = document.getElementById("passwordField");
+            var icon = document.getElementById("toggleIcon");
+            if (password.type === "password") {
+                password.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                password.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+    </script>
+</body>
+</html>
