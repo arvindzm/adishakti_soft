@@ -599,20 +599,15 @@ namespace RealEstateRegalSpace.Controllers
             #endregion
 
             #region ddlPlotSize
-            int countplot = 0;
             List<SelectListItem> ddlPlotSize = new List<SelectListItem>();
+            ddlPlotSize.Add(new SelectListItem { Text = "Select Plot Size", Value = "0" });
             DataSet dsPlotSize = obj.GetPlotSize();
 
             if (dsPlotSize != null && dsPlotSize.Tables.Count > 0 && dsPlotSize.Tables[0].Rows.Count > 0)
             {
                 foreach (DataRow r in dsPlotSize.Tables[0].Rows)
                 {
-                    if (countplot == 0)
-                    {
-                        ddlPlotSize.Add(new SelectListItem { Text = "Select Plot Size", Value = "0" });
-                    }
                     ddlPlotSize.Add(new SelectListItem { Text = r["PlotSize"].ToString(), Value = r["PK_PlotSizeMaster"].ToString() });
-                    countplot = countplot + 1;
                 }
             }
 
@@ -695,6 +690,7 @@ namespace RealEstateRegalSpace.Controllers
                 model.BookingPercent = ds.Tables[0].Rows[0]["BookingPercent"].ToString();
                 model.AllottmentPercent = ds.Tables[0].Rows[0]["AllottmentPercent"].ToString();
                 model.PlotID = ds.Tables[0].Rows[0]["PK_PlotID"].ToString(); 
+                model.Status = ds.Tables[0].Rows[0]["Status"].ToString();
                 model.dtPLC = ds.Tables[1];
 
             }
@@ -704,7 +700,10 @@ namespace RealEstateRegalSpace.Controllers
                 DataSet ds = model.PLCList();
                 model.dtPLC = ds.Tables[0];
             }
-            model.BookingPercent = "21000";
+            if (string.IsNullOrEmpty(model.BookingPercent) || model.BookingPercent == "21000" || model.BookingPercent == "21000.00" || string.IsNullOrEmpty(model.PlotID))
+            {
+                model.BookingPercent = "51000";
+            }
             return View(model);
 
         }

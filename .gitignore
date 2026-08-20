@@ -26,3 +26,8 @@ x86/
 livefinal/
 publish/
 pub/
+scratch/
+NewProjectSoftware/scratch/
+*.ps1
+*.sql
+*.txt

@@ -1,146 +1,135 @@
-@model RealEstateRegalSpace.Models.Dashboard
+﻿@model RealEstateRegalSpace.Models.Dashboard
 
 @{
     ViewBag.Title = "DashBoard";
     Layout = "~/Views/Shared/CustomerLayout.cshtml";
 }
 
+<style>
+    /* Modern Stat Cards */
+    .stat-card {
+        background: #fff;
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        min-height: 140px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px;
+        text-decoration: none;
+        display: block;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+    }
+    .stat-card-border-left {
+        border-left: 6px solid var(--card-color);
+    }
+    .stat-card-title {
+        color: #6c757d;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-top: 5px;
+        margin-bottom: 0;
+    }
+    .stat-card-value {
+        color: #212529;
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin-bottom: 0;
+        line-height: 1.2;
+    }
+    .stat-icon {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 2rem;
+        color: var(--card-color);
+        opacity: 0.2;
+    }
+</style>
 
-
-<div class="wrapper">
-    <div class="container-fluid">
-        <!-- Page-Title -->
-        <div class="page-title-box">
-            <div class="row align-items-center">
-                <div class="col-sm-6">
-                    <h4 class="page-title">DashBoard</h4>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-right">
-
-                        <li class="breadcrumb-item active">DashBoard</li>
-                    </ol>
-                </div>
-            </div>
-            <!-- end row -->
-        </div>
-        <div class="main-content">
-            @if (Model != null)
-            {
-                if (Model.bageDetails != null)
-                {
-                    if (Model.bageDetails.Rows.Count > 0)
-                    {
-                        <div class="row gutters">
-                            <div class="col-xl-3 col-md-6 mb-4">
-                                <div class="card border-left-primary shadow h-100 py-2" style="background-color:#02c58d">
-                                    <div class="card-body">
-                                        <div class="row no-gutters align-items-center">
-                                            <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" style="color:#fff !important">
-                                                    Total Booking
-                                                </div>
-                                                <div class="h5 mb-0 font-weight-bold text-gray-800" style="color:#fff">@Model.bageDetails.Rows[0]["TotalBooking"].ToString()</div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-xl-3 col-md-6 mb-4">
-                                <div class="card border-left-primary shadow h-100 py-2" style="background-color:#990099">
-                                    <div class="card-body">
-                                        <div class="row no-gutters align-items-center">
-                                            <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" style="color:#fff !important">
-                                                    Cancelled Booking
-                                                </div>
-                                                <div class="h5 mb-0 font-weight-bold text-gray-800" style="color:#fff !important">@Model.bageDetails.Rows[0]["CancelledBooking"].ToString()</div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-3 col-md-6 mb-4">
-                                <div class="card border-left-primary shadow h-100 py-2" style="background-color:#fcbe2d">
-                                    <div class="card-body">
-                                        <div class="row no-gutters align-items-center">
-                                            <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" style="color:#fff !important">
-                                                    Alloted Booking
-                                                </div>
-                                                <div class="h5 mb-0 font-weight-bold text-gray-800" style="color:#fff !important">@Model.bageDetails.Rows[0]["AllotedBooking"].ToString()</div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-3 col-md-6 mb-4">
-                                <div class="card border-left-primary shadow h-100 py-2" style="background-color:#8893cc">
-                                    <div class="card-body">
-                                        <div class="row no-gutters align-items-center">
-                                            <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" style="color:#fff !important">
-                                                    Registered Booking
-                                                </div>
-                                                <div class="h5 mb-0 font-weight-bold text-gray-800" style="color:#fff !important">@Model.bageDetails.Rows[0]["RegisteredBooking"].ToString()</div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-
-
-
-
-
-
-                        </div>
-                        <div class="row gutters">
-                            <div class="col-xl-3 col-md-6 mb-4">
-                                <div class="card border-left-primary shadow h-100 py-2" style="background-color:#30419b">
-                                    <div class="card-body">
-                                        <div class="row no-gutters align-items-center">
-                                            <div class="col mr-2">
-                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" style="color:#fff !important">
-                                                    Due Amount
-                                                </div>
-                                                <div class="h5 mb-0 font-weight-bold text-gray-800" style="color:#fff">@Model.bageDetails.Rows[0]["DueAmount"].ToString()</div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-
-
-
-
-                        </div>
-                    }
-                }
-            }
-
-            
-
-
-
-
-            
+<div class="container-fluid p-4">
+    <!-- Page-Title -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="text-dark font-weight-bold">Dashboard Overview</h4>
+            <p class="text-muted">Welcome back, @(Session["FullName"] != null ? Session["FullName"].ToString() : "Customer")</p>
         </div>
     </div>
+
+    @if (Model != null && Model.bageDetails != null && Model.bageDetails.Rows.Count > 0)
+    {
+        <div class="row">
+            <!-- Total Booking -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card stat-card-border-left" style="--card-color: #02c58d;">
+                    <div>
+                        <h3 class="stat-card-value">@Model.bageDetails.Rows[0]["TotalBooking"].ToString()</h3>
+                        <p class="stat-card-title">Total Booking</p>
+                    </div>
+                    <i class="fas fa-list-alt stat-icon"></i>
+                </div>
+            </div>
+
+            <!-- Registered Booking -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card stat-card-border-left" style="--card-color: #8893cc;">
+                    <div>
+                        <h3 class="stat-card-value">@Model.bageDetails.Rows[0]["RegisteredBooking"].ToString()</h3>
+                        <p class="stat-card-title">Registered Booking</p>
+                    </div>
+                    <i class="fas fa-check-circle stat-icon"></i>
+                </div>
+            </div>
+
+            <!-- Alloted Booking -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card stat-card-border-left" style="--card-color: #fcbe2d;">
+                    <div>
+                        <h3 class="stat-card-value">@Model.bageDetails.Rows[0]["AllotedBooking"].ToString()</h3>
+                        <p class="stat-card-title">Alloted Booking</p>
+                    </div>
+                    <i class="fas fa-home stat-icon"></i>
+                </div>
+            </div>
+
+            <!-- Cancelled Booking -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card stat-card-border-left" style="--card-color: #990099;">
+                    <div>
+                        <h3 class="stat-card-value">@Model.bageDetails.Rows[0]["CancelledBooking"].ToString()</h3>
+                        <p class="stat-card-title">Cancelled Booking</p>
+                    </div>
+                    <i class="fas fa-times-circle stat-icon"></i>
+                </div>
+            </div>
+
+            <!-- Due Amount -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card stat-card-border-left" style="--card-color: #30419b;">
+                    <div>
+                        <h3 class="stat-card-value">Rs. @Model.bageDetails.Rows[0]["DueAmount"].ToString()</h3>
+                        <p class="stat-card-title">Due Amount</p>
+                    </div>
+                    <i class="fas fa-money-bill-wave stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
 <script src="../../Scripts/jquery-1.10.2.min.js"></script>
 
 <script>
     $(document).ready(function () {
         $("#divload").css({ 'display': 'none' });
     });
-
 </script>

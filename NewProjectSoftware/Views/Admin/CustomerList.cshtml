@@ -15,6 +15,30 @@
             </div>
         </div>
 
+        @if (TempData["Registration"] != null)
+        {
+            string alertClass = "alert-info";
+            string alertIcon = "fa-info-circle";
+            string msg = TempData["Registration"].ToString().ToLower();
+            if (msg.Contains("success") || msg.Contains("deleted"))
+            {
+                alertClass = "alert-success";
+                alertIcon = "fa-check-circle";
+            }
+            else if (msg.Contains("error") || msg.Contains("cannot") || msg.Contains("fail"))
+            {
+                alertClass = "alert-danger";
+                alertIcon = "fa-exclamation-circle";
+            }
+            
+            <div class="alert @alertClass alert-dismissible fade show py-2 px-3 mb-3 shadow-sm animate-fade-in" role="alert">
+                <i class="fas @alertIcon mr-1"></i> @TempData["Registration"]
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
         <!-- Filter Card -->
         <div class="wizard-card animate-up">
             <div class="card-header-premium">

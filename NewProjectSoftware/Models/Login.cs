@@ -39,7 +39,7 @@ namespace RealEstateRegalSpace.Models
                 dr["Msg"] = "1";
                 dr["UserType"] = "Admin";
                 dr["Pk_adminId"] = "1";
-                dr["Name"] = "CRYSTAL STAR Admin";
+                dr["Name"] = "ANANTJIT INFRAWORLD Admin";
                 dr["LoginId"] = "admin";
                 dr["UsertypeName"] = "Admin";
                 dt.Rows.Add(dr);
@@ -83,13 +83,16 @@ namespace RealEstateRegalSpace.Models
                 {
                     foreach (DataRow r in dsHeader.Tables[0].Rows)
                     {
-                        Login obj = new Login();
-
-                        obj.MenuId = r["PK_FormTypeId"].ToString();
-                        obj.MenuName = r["FormType"].ToString();
-                        obj.Url = r["Url"].ToString();
-                        obj.Icons = r["Icon"].ToString();
-                        lstmenu.Add(obj);
+                        string menuId = r["PK_FormTypeId"].ToString();
+                        if (!lstmenu.Any(m => m.MenuId == menuId))
+                        {
+                            Login obj = new Login();
+                            obj.MenuId = menuId;
+                            obj.MenuName = r["FormType"].ToString();
+                            obj.Url = r["Url"].ToString();
+                            obj.Icons = r["Icon"].ToString();
+                            lstmenu.Add(obj);
+                        }
                     }
 
                     model.lstMenu = lstmenu;

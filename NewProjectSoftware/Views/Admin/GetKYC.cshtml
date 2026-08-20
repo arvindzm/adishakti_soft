@@ -1,0 +1,134 @@
+@model RealEstateRegalSpace.Models.Reports
+
+@{
+    ViewBag.Title = "View KYC Details";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<div class="wrapper">
+    <div class="container-fluid">
+        <!-- Page Title -->
+        <div class="page-title-box mb-4">
+            <div class="row align-items-center">
+                <div class="col-sm-6 col-12">
+                    <h4 class="page-title font-weight-bold" style="color: #be0219; margin: 0;">KYC Details & Verification</h4>
+                    <p class="text-muted small mb-0">Manage and verify bank details and identity documents for Login ID: <span class="font-weight-bold text-dark">@Model.LoginId</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Side: Bank Details Card -->
+            <div class="col-lg-4 col-md-5 col-12 mb-4">
+                <div class="card shadow-sm border-0" style="border-radius: 12px; border-top: 4px solid #be0219 !important;">
+                    <div class="card-header bg-white border-0 pt-4 pb-0">
+                        <h5 class="font-weight-bold mb-0" style="color: #333;"><i class="fas fa-university mr-2" style="color: #be0219;"></i>Bank Details</h5>
+                    </div>
+                    <hr class="mx-4 my-3" />
+                    <div class="card-body pt-0">
+                        <div class="mb-3">
+                            <label class="text-muted small mb-1 uppercase font-weight-bold" style="letter-spacing: 0.5px;">Bank Name</label>
+                            <div class="font-weight-bold text-dark" style="font-size: 1rem;">@(string.IsNullOrEmpty(Model.MemberBankName) ? "Not Provided" : Model.MemberBankName)</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small mb-1 uppercase font-weight-bold" style="letter-spacing: 0.5px;">Account Number</label>
+                            <div class="font-weight-bold text-dark" style="font-size: 1.05rem; letter-spacing: 0.5px;">@(string.IsNullOrEmpty(Model.MemberAccNo) ? "Not Provided" : Model.MemberAccNo)</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small mb-1 uppercase font-weight-bold" style="letter-spacing: 0.5px;">Branch Name</label>
+                            <div class="font-weight-bold text-dark" style="font-size: 1rem;">@(string.IsNullOrEmpty(Model.MemberBranch) ? "Not Provided" : Model.MemberBranch)</div>
+                        </div>
+                        <div class="mb-0">
+                            <label class="text-muted small mb-1 uppercase font-weight-bold" style="letter-spacing: 0.5px;">IFSC Code</label>
+                            <div class="font-weight-bold text-dark" style="font-size: 1.05rem; letter-spacing: 0.5px; color: #be0219 !important;">@(string.IsNullOrEmpty(Model.IFSCCode) ? "Not Provided" : Model.IFSCCode)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: KYC Documents Card -->
+            <div class="col-lg-8 col-md-7 col-12 mb-4">
+                <div class="card shadow-sm border-0" style="border-radius: 12px; border-top: 4px solid #be0219 !important;">
+                    <div class="card-header bg-white border-0 pt-4 pb-0">
+                        <h5 class="font-weight-bold mb-0" style="color: #333;"><i class="fas fa-file-signature mr-2" style="color: #be0219;"></i>KYC Documents</h5>
+                    </div>
+                    <hr class="mx-4 my-3" />
+                    <div class="card-body pt-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-centered mb-0 align-middle">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th style="border-top: none;">Document Type</th>
+                                        <th style="border-top: none;">Document Number</th>
+                                        <th style="border-top: none;" class="text-center">Image</th>
+                                        <th style="border-top: none;" class="text-center">Status</th>
+                                        <th style="border-top: none;" class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.documentList != null && Model.documentList.Rows.Count > 0)
+                                    {
+                                        for (int i = 0; i < Model.documentList.Rows.Count; i++)
+                                        {
+                                            var row = Model.documentList.Rows[i];
+                                            string status = row["Status"].ToString();
+                                            string statusBadge = "badge-secondary";
+                                            
+                                            if (status == "Approved") { statusBadge = "badge-success"; }
+                                            else if (status == "Declined" || status == "Rejected") { statusBadge = "badge-danger"; }
+                                            else { statusBadge = "badge-warning"; }
+                                            
+                                            <tr>
+                                                <td class="font-weight-bold text-dark">@row["DocumentType"]</td>
+                                                <td class="font-weight-bold">@row["DocumentNumber"]</td>
+                                                <td class="text-center">
+                                                    @if (row["DocumentImage"] != DBNull.Value && !string.IsNullOrEmpty(row["DocumentImage"].ToString()))
+                                                    {
+                                                        <a href="@row["DocumentImage"]" target="_blank" class="d-inline-block p-1 border rounded bg-light shadow-sm" title="Click to view full image">
+                                                            <img src="@row["DocumentImage"]" alt="Doc" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px;" />
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted small">No Image</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge badge-pill px-3 py-1 font-weight-bold @statusBadge" style="font-size: 0.75rem;">@status</span>
+                                                </td>
+                                                <td class="text-right">
+                                                    @if (status != "Approved")
+                                                    {
+                                                        <a class="btn btn-sm btn-success px-3 mr-1" style="border-radius: 20px; font-weight: 500;" href="/Admin/UpdateKYCStatus?id=@row["PK_UserDocumentID"]&DocumentType=@row["DocumentType"]&Status=Approved">Approve</a>
+                                                        <a class="btn btn-sm btn-danger px-3" style="border-radius: 20px; font-weight: 500;" href="/Admin/UpdateKYCStatus?id=@row["PK_UserDocumentID"]&DocumentType=@row["DocumentType"]&Status=Declined">Decline</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-success small font-weight-bold"><i class="fas fa-check-circle mr-1"></i> Verified</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-muted">No KYC documents uploaded yet.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mb-4 mt-2">
+            <a href="/Admin/AssociateList" class="btn btn-outline-secondary px-4 shadow-sm" style="border-radius: 20px; font-weight: 500;">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Associates
+            </a>
+        </div>
+    </div>
+</div>

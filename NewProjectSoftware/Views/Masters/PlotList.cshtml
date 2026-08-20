@@ -100,14 +100,18 @@
                                         </td>
                                         <td>
                                             @{
-                                                string badgeClass = Item.PlotStatus == "Available" ? "badge-soft-success" : 
-                                                                  (Item.PlotStatus == "Booked" ? "badge-soft-primary" : "badge-soft-danger");
+                                                string badgeClass = "badge-soft-secondary";
+                                                if (Item.PlotStatus == "Available") { badgeClass = "badge-soft-success"; }
+                                                else if (Item.PlotStatus == "Booked") { badgeClass = "badge-soft-danger"; }
+                                                else if (Item.PlotStatus == "Hold" || Item.PlotStatus == "On Hold") { badgeClass = "badge-soft-warning"; }
+                                                else if (Item.PlotStatus == "Allotted" || Item.PlotStatus == "Registry" || Item.PlotStatus == "Registered") { badgeClass = "badge-soft-info"; }
+                                                else if (Item.PlotStatus == "Cancelled") { badgeClass = "badge-soft-dark"; }
                                             }
                                             <span class="badge badge-pill @badgeClass px-2 py-1">@Item.PlotStatus</span>
                                         </td>
                                         <td class="text-center">
                                             <div class="btn-group">
-                                                @if (Item.PlotStatus == "Available")
+                                                @if (Item.PlotStatus == "Available" || Item.PlotStatus == "Hold" || Item.PlotStatus == "Cancelled")
                                                 {
                                                     <a href="/Masters/PlotMaster?PlotID=@Item.EncryptKey" class="btn btn-sm btn-outline-primary mr-1" title="Edit">
                                                         <i class="fas fa-edit"></i>

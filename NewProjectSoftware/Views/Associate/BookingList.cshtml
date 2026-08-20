@@ -1,8 +1,21 @@
-@model RealEstateRegalSpace.Models.Plot
+﻿@model RealEstateRegalSpace.Models.Plot
 
 @{
     ViewBag.Title = "BookingList";
     Layout = "~/Views/Shared/Layout.cshtml";
+
+    decimal totalBookedSqFt = 0;
+    decimal totalBookingAmount = 0;
+    if (Model != null && Model.lstPlot != null)
+    {
+        decimal tempArea = 0;
+        decimal tempAmt = 0;
+        foreach (var item in Model.lstPlot)
+        {
+            if (decimal.TryParse(item.PlotArea, out tempArea)) { totalBookedSqFt += tempArea; }
+            if (decimal.TryParse(item.BookingAmount, out tempAmt)) { totalBookingAmount += tempAmt; }
+        }
+    }
 }
 
 @using (Html.BeginForm("BookingList", "Associate", FormMethod.Post, new { @id = "form1" }))
@@ -16,7 +29,15 @@
                 <div class="page-title-box">
                     <div class="row align-items-center">
                         <div class="col-sm-6">
-                            <h4 class="page-title">Booking List</h4>
+                            <h4 class="page-title">
+                                Booking List
+                                @if (totalBookedSqFt > 0)
+                                {
+                                    <span class="badge badge-success ml-2" style="font-size: 0.85rem; font-weight: 500;">
+                                        Total Booked Area: @totalBookedSqFt.ToString("N2") Sq. Ft.
+                                    </span>
+                                }
+                            </h4>
                         </div>
                        
                     </div>
@@ -112,7 +133,13 @@
 
                                                     <td>@Item.CustomerName (@Item.CustomerLoginID)</td>
                                                     <td>@Item.AssociateName (@Item.AssociateLoginID)</td>
-                                                    <td>@Item.PlotNumber</td>
+                                                    <td>
+                                                        <div>@Item.PlotNumber</div>
+                                                        @if (!string.IsNullOrEmpty(Item.PlotArea))
+                                                        {
+                                                            <small class="text-muted"><b>Area:</b> @Item.PlotArea Sq. Ft.</small>
+                                                        }
+                                                    </td>
                                                     <td>@Item.BookingDate</td>
                                                     <td>@Item.BookingAmount</td>
 
@@ -126,14 +153,15 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th>S No.</th>
-                                        <th>Booking No</th>
-
-                                        <th>Customer Name</th>
-                                        <th>AssociateName</th>
-                                        <th>Plot No.</th>
-                                        <th>Booking Date</th>
-                                        <th>Booking Amount</th>
+                                        <th colspan="4" class="text-right">Total Booked Sq. Ft.:</th>
+                                        <th>
+                                            @if (totalBookedSqFt > 0)
+                                            {
+                                                <span>@totalBookedSqFt.ToString("N2") Sq. Ft.</span>
+                                            }
+                                        </th>
+                                        <th class="text-right">Total Amount:</th>
+                                        <th>Rs. @totalBookingAmount.ToString("N2")</th>
 
 
                                     </tr>

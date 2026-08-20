@@ -89,7 +89,7 @@
                     <label class="font-weight-bold">Plot Size <span class="text-danger">*</span></label>
                     @Html.DropDownListFor(m => m.PlotSizeID, new SelectList(ViewBag.ddlPlotSize, "Value", "Text"), new { @class = "form-control", @onchange = "return calculatePlotAmount();" })
                 </div>
-                <div id="plotarea" class="col-sm-3" style="display:none">
+                <div id="plotarea" class="col-sm-3">
                     <label class="font-weight-bold">Plot Area <span class="text-danger">*</span></label>
                     @Html.TextBoxFor(m => m.PlotArea, new { @class = "form-control", @Placeholder = "0.00", @onkeypress = "return isNumberOrDecimal(event);", @onchange = "return calculatePlotAmount();" })
                 </div>
@@ -101,17 +101,31 @@
                     <label class="font-weight-bold">Plot Amount</label>
                     @Html.TextBoxFor(m => m.PlotAmount, new { @class = "form-control", @Readonly = "readonly", @Placeholder = "0.00" })
                 </div>
-                <div class="col-sm-3">
-                    <label class="font-weight-bold">Allotment (%) <span class="text-danger">*</span></label>
-                    @Html.TextBoxFor(m => m.AllottmentPercent, new { @class = "form-control", @Placeholder = "0.00", @onkeypress = "return isNumberOrDecimal(event);" })
-                </div>
             </div>
 
             <div class="row mt-3">
                 <div class="col-sm-3">
+                    <label class="font-weight-bold">Allotment (%) <span class="text-danger">*</span></label>
+                    @Html.TextBoxFor(m => m.AllottmentPercent, new { @class = "form-control", @Placeholder = "0.00", @onkeypress = "return isNumberOrDecimal(event);" })
+                </div>
+                <div class="col-sm-3">
+                    <label class="font-weight-bold">Plot Status <span class="text-danger">*</span></label>
+                    @Html.DropDownListFor(m => m.Status, new List<SelectListItem>
+                    {
+                        new SelectListItem { Text = "Available", Value = "A" },
+                        new SelectListItem { Text = "Booked", Value = "B" },
+                        new SelectListItem { Text = "On Hold", Value = "H" },
+                        new SelectListItem { Text = "Registered", Value = "R" },
+                        new SelectListItem { Text = "Cancelled", Value = "C" }
+                    }, new { @class = "form-control" })
+                </div>
+                <div class="col-sm-3">
                     <label class="font-weight-bold">Prefix</label>
                     @Html.TextBoxFor(m => m.PlotPrefix, new { @class = "form-control", @Placeholder = "e.g. P-" })
                 </div>
+            </div>
+
+            <div class="row mt-3">
                 <div class="col-sm-3">
                     <label class="font-weight-bold">From Plot <span class="text-danger">*</span></label>
                     @Html.TextBoxFor(m => m.FromPlot, new { @class = "form-control", @Placeholder = "1", @onkeypress = "return isNumberOrDecimal(event);" })
@@ -119,10 +133,6 @@
                 <div class="col-sm-3">
                     <label class="font-weight-bold">To Plot <span class="text-danger">*</span></label>
                     @Html.TextBoxFor(m => m.ToPlot, new { @class = "form-control", @Placeholder = "10", @onkeypress = "return isNumberOrDecimal(event);" })
-                </div>
-                <div class="col-sm-3">
-                    <label class="font-weight-bold">Postfix</label>
-                    @Html.TextBoxFor(m => m.PlotPostfix, new { @class = "form-control", @Placeholder = "e.g. -A" })
                 </div>
             </div>
 
@@ -195,46 +205,51 @@
 <script>
 
     $(document).ready(function () {
-
-        if ($("#rdbregular").prop("checked", true)) {
-            $('#plotsize').css({ 'display': '' });
-            $('#plotarea').css({ 'display': 'none' });
-            $('#PlotStatus').val('RegularPlot');
+        if ($("#rdbnonregular").is(":checked")) {
+            getdetails('NonRegularPlot');
         }
         else {
-            $('#plotsize').css({ 'display': 'none' });
-            $('#plotarea').css({ 'display': '' });
-            $('#PlotStatus').val('NonRegularPlot');
+            getdetails('RegularPlot');
         }
-
     });
+
     function calculatePlotAmount() {
         if ($('#PlotStatus').val() == "RegularPlot") {
             var ddlSize = document.getElementById("PlotSizeID");
             var selectedPlotSize = ddlSize.options[ddlSize.selectedIndex].text;
+            if (ddlSize.value == "0") {
+                document.getElementById("PlotArea").value = "0.00";
+                document.getElementById("PlotAmount").value = "0.00";
+                return;
+            }
 
             var plotSize = selectedPlotSize.split(" ");
-            var plotRate = $("#PlotRate").val();
+            var plotArea = Number(plotSize[0]);
+            document.getElementById("PlotArea").value = plotArea.toFixed(2);
 
-            var plotAmount = Number(plotSize[0]) * Number(plotRate);
-            //alert(plotArea);
-            document.getElementById("PlotAmount").value = plotAmount;
+            var plotRate = $("#PlotRate").val();
+            var plotAmount = plotArea * Number(plotRate);
+            document.getElementById("PlotAmount").value = plotAmount.toFixed(2);
         }
         else {
             var plotAmount = Number($('#PlotArea').val()) * Number($("#PlotRate").val());
-            document.getElementById("PlotAmount").value = plotAmount;
+            document.getElementById("PlotAmount").value = plotAmount.toFixed(2);
         }
     }
+
     function getdetails(plottype) {
         if (plottype == "RegularPlot") {
             $('#plotsize').css({ 'display': '' });
-            $('#plotarea').css({ 'display': 'none' });
+            $('#PlotArea').attr('readonly', true);
             $('#PlotStatus').val('RegularPlot');
+            calculatePlotAmount();
         }
         else {
             $('#plotsize').css({ 'display': 'none' });
-            $('#plotarea').css({ 'display': '' });
+            $('#PlotArea').removeAttr('readonly');
             $('#PlotStatus').val('NonRegularPlot');
+            $('#PlotSizeID').val('0');
+            calculatePlotAmount();
         }
     }
     function onSiteChange() {

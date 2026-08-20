@@ -1,140 +1,177 @@
 @model RealEstateRegalSpace.Models.Reports
 
 @{
-    ViewBag.Title = "Payout Report";
+    ViewBag.Title = "Commission Payout Report";
     Layout = "~/Views/Shared/AdminLayout.cshtml";
 }
 
-@using (Html.BeginForm("PayoutReport", "Admin", FormMethod.Post, new { @id = "form1", enctype = "multipart/form-data" }))
-{
-    <div class="container-fluid">
-        <!-- Page Title -->
-        <div class="page-title-box">
-            <div class="row align-items-center">
-                <div class="col-sm-6">
-                    <h4 class="page-title">Commission Payout Report</h4>
-                </div>
-            </div>
-        </div>
-
-        <!-- Filter Section -->
-        <div class="wizard-card animate-up mb-4">
-            <div class="card-header-premium">
-                <i class="fas fa-filter mr-2"></i> Filter Payouts
-            </div>
-            <div class="p-4">
-                <div class="row align-items-end">
-                    <div class="col-md-3">
-                        <div class="form-group mb-0">
-                            <label class="small font-weight-bold text-muted">Payout No</label>
-                            @Html.TextBoxFor(m => m.PayoutNo, new { @class = "form-control", @placeholder = "Enter Payout No", @onkeypress = "return isNumberOrDecimal(event);", @style = "height: 48px;" })
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group mb-0">
-                            <label class="small font-weight-bold text-muted"><i class="far fa-calendar-alt mr-1"></i> From Date</label>
-                            @Html.TextBoxFor(m => m.FromDate, new { @class = "form-control", @placeholder = "dd/mm/yyyy", @readonly = "readonly", @style = "height: 48px;" })
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group mb-0">
-                            <label class="small font-weight-bold text-muted"><i class="far fa-calendar-alt mr-1"></i> To Date</label>
-                            @Html.TextBoxFor(m => m.Todate, new { @class = "form-control", @placeholder = "dd/mm/yyyy", @readonly = "readonly", @style = "height: 48px;" })
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="d-block">&nbsp;</label>
-                        <button type="submit" id="btnSearch" class="btn btn-primary btn-block shadow-sm font-weight-bold" name="Search" style="height: 48px;">
-                            <i class="fas fa-search mr-2"></i> Fetch Report
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Results Section -->
-        <div class="wizard-card animate-up">
-            <div class="card-header-premium">
-                <i class="fas fa-list-ul mr-2"></i> Payout Details
-            </div>
-            <div class="p-0">
-                <div class="table-responsive">
-                    <table id="payoutTable" class="table table-hover mb-0 custom-table text-nowrap">
-                        <thead class="bg-light">
-                            <tr>
-                                <th class="text-center">Sr No</th>
-                                <th>Associate Info</th>
-                                <th class="text-center">Payout No</th>
-                                <th class="text-center">Closing Date</th>
-                                <th class="text-right">Direct</th>
-                                <th class="text-right">Diff.</th>
-                                <th class="text-right">Gross</th>
-                                <th class="text-right text-danger">TDS</th>
-                                <th class="text-right text-danger">Admin</th>
-                                <th class="text-right font-weight-bold text-success">Net Payable</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (Model != null && Model.payoutData != null && Model.payoutData.Rows.Count > 0)
-                            {
-                                for (int i = 0; i < Model.payoutData.Rows.Count; i++)
-                                {
-                                    <tr>
-                                        <td class="text-center text-muted">@(i + 1)</td>
-                                        <td>
-                                            <div class="font-weight-bold">@Model.payoutData.Rows[i]["FirstName"].ToString()</div>
-                                            <div class="small text-muted">@Model.payoutData.Rows[i]["LoginId"].ToString()</div>
-                                        </td>
-                                        <td class="text-center">
-                                            <span class="badge badge-soft-primary">#@Model.payoutData.Rows[i]["PayoutNo"].ToString()</span>
-                                        </td>
-                                        <td class="text-center small">@Model.payoutData.Rows[i]["ClosingDate"].ToString()</td>
-                                        <td class="text-right">@Model.payoutData.Rows[i]["DirectAmount"].ToString()</td>
-                                        <td class="text-right">@Model.payoutData.Rows[i]["DifferenceIncome"].ToString()</td>
-                                        <td class="text-right font-weight-bold">@Model.payoutData.Rows[i]["GrossAmount"].ToString()</td>
-                                        <td class="text-right text-danger">@Model.payoutData.Rows[i]["TDSAmount"].ToString()</td>
-                                        <td class="text-right text-danger">@Model.payoutData.Rows[i]["AdminCharges"].ToString()</td>
-                                        <td class="text-right font-weight-bold text-success">
-                                            ₹ @Model.payoutData.Rows[i]["NetAmount"].ToString()
-                                        </td>
-                                    </tr>
-                                }
-                            }
-                            else
-                            {
-                                <tr>
-                                    <td colspan="10" class="text-center py-5">
-                                        <div class="text-muted">
-                                            <i class="fas fa-receipt fa-3x mb-3 d-block opacity-50"></i>
-                                            No payout records found matching your criteria.
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+<div class="container-fluid">
+    <!-- Page Title -->
+    <div class="page-title-box">
+        <div class="row align-items-center">
+            <div class="col-sm-6">
+                <h4 class="page-title">Commission Payout Report</h4>
             </div>
         </div>
     </div>
-}
+
+    <!-- Filter Section -->
+    <div class="wizard-card animate-up mb-4">
+        <div class="card-header-premium">
+            <i class="fas fa-filter mr-2"></i> Filter Payout Details
+        </div>
+        <div class="p-4">
+            @using (Html.BeginForm("PayoutReport", "Admin", FormMethod.Post, new { @id = "form1" }))
+            {
+                <div class="row align-items-end">
+                    <div class="col-md-2 mb-3 mb-md-0">
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-muted"><i class="fas fa-user-tie mr-1"></i> Associate ID</label>
+                            @Html.TextBoxFor(m => m.LoginId, new { @class = "form-control", @Placeholder = "Associate ID", @style = "height: 48px;" })
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-3 mb-md-0">
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-muted"><i class="fas fa-hashtag mr-1"></i> Payout No</label>
+                            @Html.TextBoxFor(m => m.PayoutNo, new { @class = "form-control", @Placeholder = "Payout No", @style = "height: 48px;" })
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-3 mb-md-0">
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-muted"><i class="far fa-calendar-alt mr-1"></i> From Date</label>
+                            @Html.TextBoxFor(m => m.FromDate, new { @class = "form-control", @Placeholder = "dd/mm/yyyy", @Readonly = "readonly", @style = "height: 48px; background-color: #fff;" })
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-3 mb-md-0">
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-muted"><i class="far fa-calendar-check mr-1"></i> To Date</label>
+                            @Html.TextBoxFor(m => m.Todate, new { @class = "form-control", @Placeholder = "dd/mm/yyyy", @Readonly = "readonly", @style = "height: 48px; background-color: #fff;" })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex">
+                            <button type="submit" id="btnSearch" class="btn btn-primary shadow-sm font-weight-bold flex-grow-1 mr-2" name="Search" style="height: 48px;">
+                                <i class="fas fa-search mr-1"></i> Search
+                            </button>
+                            <a href="/Admin/PayoutReport" class="btn btn-secondary shadow-sm font-weight-bold d-flex align-items-center justify-content-center px-3" style="height: 48px;">
+                                <i class="fas fa-redo"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="wizard-card animate-up">
+        <div class="card-header-premium">
+            <i class="fas fa-list-ul mr-2"></i> Payout Details
+        </div>
+        <div class="p-0">
+            <div class="table-responsive">
+                <table id="payoutTable" class="table table-hover mb-0 custom-table text-nowrap">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="text-center" style="width: 60px;">Sr No</th>
+                            <th>Associate Info</th>
+                            <th class="text-center">Payout No</th>
+                            <th class="text-center">Closing Date</th>
+                            <th class="text-right">Direct (Rs.)</th>
+                            <th class="text-right">Diff. (Rs.)</th>
+                            <th class="text-right font-weight-bold">Gross (Rs.)</th>
+                            <th class="text-right text-danger">Admin (-2%)</th>
+                            <th class="text-right text-danger">TDS (-2%)</th>
+                            <th class="text-right font-weight-bold text-success">Net Payable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.payoutData != null && Model.payoutData.Rows.Count > 0)
+                        {
+                            double totDirect = 0, totDiff = 0, totGross = 0, totAdmin = 0, totTDS = 0, totNet = 0;
+
+                            for (int i = 0; i < Model.payoutData.Rows.Count; i++)
+                            {
+                                var r = Model.payoutData.Rows[i];
+                                double direct = Convert.ToDouble(r["DirectAmount"]);
+                                double diff = Convert.ToDouble(r["DifferenceIncome"]);
+                                double gross = Convert.ToDouble(r["GrossAmount"]);
+                                double admin = Convert.ToDouble(r["AdminCharges"]);
+                                double tds = Convert.ToDouble(r["TDSAmount"]);
+                                double net = Convert.ToDouble(r["NetAmount"]);
+
+                                totDirect += direct;
+                                totDiff += diff;
+                                totGross += gross;
+                                totAdmin += admin;
+                                totTDS += tds;
+                                totNet += net;
+
+                                <tr>
+                                    <td class="text-center text-muted">@(i + 1)</td>
+                                    <td>
+                                        <div class="font-weight-bold text-dark">@r["FirstName"].ToString()</div>
+                                        <span class="badge badge-soft-primary font-weight-bold">ID: @r["LoginId"].ToString()</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge badge-primary font-weight-bold">#@r["PayoutNo"].ToString()</span>
+                                    </td>
+                                    <td class="text-center small font-weight-bold text-muted">@r["ClosingDate"].ToString()</td>
+                                    <td class="text-right">Rs. @direct.ToString("0.00")</td>
+                                    <td class="text-right">Rs. @diff.ToString("0.00")</td>
+                                    <td class="text-right font-weight-bold text-dark">Rs. @gross.ToString("0.00")</td>
+                                    <td class="text-right text-danger font-weight-bold">Rs. @admin.ToString("0.00")</td>
+                                    <td class="text-right text-danger font-weight-bold">Rs. @tds.ToString("0.00")</td>
+                                    <td class="text-right font-weight-bold text-success h6 mb-0">
+                                        Rs. @net.ToString("0.00")
+                                    </td>
+                                </tr>
+                            }
+                            <tr class="bg-light font-weight-bold text-dark" style="border-top: 2px solid #ddd;">
+                                <td colspan="4" class="text-right uppercase">Total:</td>
+                                <td class="text-right">Rs. @totDirect.ToString("0.00")</td>
+                                <td class="text-right">Rs. @totDiff.ToString("0.00")</td>
+                                <td class="text-right font-weight-bold">Rs. @totGross.ToString("0.00")</td>
+                                <td class="text-right text-danger">Rs. @totAdmin.ToString("0.00")</td>
+                                <td class="text-right text-danger">Rs. @totTDS.ToString("0.00")</td>
+                                <td class="text-right text-success h6 mb-0">Rs. @totNet.ToString("0.00")</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="10" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-receipt fa-3x mb-3 d-block opacity-50"></i>
+                                        No payout records found matching your criteria.
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Script {
     <script>
         $(document).ready(function() {
-            $('#FromDate').datepicker({
-                dateFormat: 'dd/mm/yy',
-                changeMonth: true,
-                changeYear: true
-            });
-            $('#Todate').datepicker({
-                dateFormat: 'dd/mm/yy',
-                changeMonth: true,
-                changeYear: true
-            });
+            if ($('#FromDate').datepicker) {
+                $('#FromDate').datepicker({
+                    dateFormat: 'dd/mm/yy',
+                    changeMonth: true,
+                    changeYear: true
+                });
+            }
+            if ($('#Todate').datepicker) {
+                $('#Todate').datepicker({
+                    dateFormat: 'dd/mm/yy',
+                    changeMonth: true,
+                    changeYear: true
+                });
+            }
         });
     </script>
 }
-
-
-

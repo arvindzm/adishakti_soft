@@ -53,9 +53,10 @@ namespace RealEstateRegalSpace.Controllers
                 }
                 
                 // Fetch Recent Bookings
-                Reports reportRecent = new Reports();
-                DataSet dsRecent = reportRecent.GetCollectionReport();
-                if (dsRecent != null && dsRecent.Tables.Count > 0)
+                Plot plotRecent = new Plot();
+                plotRecent.AddedBy = Session["Pk_AdminId"] != null ? Session["Pk_AdminId"].ToString() : "1";
+                DataSet dsRecent = plotRecent.GetBookingDetailsList();
+                if (dsRecent != null && dsRecent.Tables.Count > 0 && dsRecent.Tables[0].Rows.Count > 0)
                 {
                     ViewBag.RecentBookings = dsRecent.Tables[0];
                 }
@@ -76,7 +77,7 @@ namespace RealEstateRegalSpace.Controllers
                 }
 
                 // Fetch Top Performers (Using Associate List for now)
-                DataSet dsPerformers = reportRecent.GetAssociateList();
+                DataSet dsPerformers = report.GetAssociateList();
                 if (dsPerformers != null && dsPerformers.Tables.Count > 0)
                 {
                     ViewBag.TopPerformers = dsPerformers.Tables[0];
@@ -508,7 +509,39 @@ namespace RealEstateRegalSpace.Controllers
         }
         public ActionResult CustomerList()
         {
-            return View();
+            Customer model = new Customer();
+            List<Customer> lst = new List<Customer>();
+            DataSet ds = model.GetList();
+
+            if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+            {
+                foreach (DataRow r in ds.Tables[0].Rows)
+                {
+                    Customer obj = new Customer();
+                    obj.FK_SponsorId = r["FK_SponsorId"].ToString();
+                    obj.AssociateID = r["AssociateId"].ToString();
+                    obj.LoginID = r["AssociateId"].ToString();
+                    obj.AssociateName = r["AssociateName"].ToString();
+                    obj.UserID = r["PK_UserId"].ToString();
+                    obj.sponserId = r["SponsorId"].ToString();
+                    obj.sponsorName = r["SponsorName"].ToString();
+                    obj.isBlocked = r["isBlocked"].ToString();
+                    obj.FirstName = r["FirstName"].ToString();
+                    obj.LastName = r["LastName"].ToString();
+                    obj.Contact = r["Mobile"].ToString();
+                    obj.Email = r["Email"].ToString();
+                    obj.PanNo = r["PanNumber"].ToString();
+                    obj.City = r["City"].ToString();
+                    obj.State = r["State"].ToString();
+                    obj.Address = r["Address"].ToString();
+                    obj.Password = Crypto.Decrypt(r["Password"].ToString());
+                    obj.JoiningDate = r["JoiningDate"].ToString();
+                    obj.EncryptKey = Crypto.Encrypt(r["PK_UserId"].ToString());
+                    lst.Add(obj);
+                }
+                model.ListCust = lst;
+            }
+            return View(model);
         }
         [HttpPost]
 
@@ -1359,7 +1392,7 @@ namespace RealEstateRegalSpace.Controllers
                             {
                                 try
                                 {
-                                    string msg = "DEAR CUSTOMER,CONGRATULATION, YOU HAVE BOOKED A PLOT IN " + ds.Tables[0].Rows[0]["SiteName"].ToString() + " with plot no " + plot + ", WE ARE PLEASED TO WELCOME YOU IN CRYSTAL STAR INFRA DEVELOPERS. BEST REGARDS TEAM CRYSTAL STAR INFRA DEVELOPERS.Thankyou";
+                                    string msg = "DEAR CUSTOMER,CONGRATULATION, YOU HAVE BOOKED A PLOT IN " + ds.Tables[0].Rows[0]["SiteName"].ToString() + " with plot no " + plot + ", WE ARE PLEASED TO WELCOME YOU IN ANANTJIT INFRAWORLD. BEST REGARDS TEAM ANANTJIT INFRAWORLD.Thankyou";
                                     BLSMS.SendSMSNew(mob, msg);
 
 
@@ -1374,7 +1407,7 @@ namespace RealEstateRegalSpace.Controllers
                                 mob = "9795710000";
                                 try
                                 {
-                                    string msg = "DEAR CUSTOMER,CONGRATULATION, YOU HAVE BOOKED A PLOT IN " + ds.Tables[0].Rows[0]["SiteName"].ToString() + " with plot no " + plot + ", WE ARE PLEASED TO WELCOME YOU IN CRYSTAL STAR INFRA DEVELOPERS. BEST REGARDS TEAM CRYSTAL STAR INFRA DEVELOPERS.Thankyou";
+                                    string msg = "DEAR CUSTOMER,CONGRATULATION, YOU HAVE BOOKED A PLOT IN " + ds.Tables[0].Rows[0]["SiteName"].ToString() + " with plot no " + plot + ", WE ARE PLEASED TO WELCOME YOU IN ANANTJIT INFRAWORLD. BEST REGARDS TEAM ANANTJIT INFRAWORLD.Thankyou";
                                     BLSMS.SendSMSNew(mob, msg);
 
 
@@ -3020,13 +3053,22 @@ namespace RealEstateRegalSpace.Controllers
 
         public ActionResult ApprovePayent()
         {
-            return View();
+            Reports obj = new Reports();
+            DataSet ds = obj.GetPaymentList();
+            if (ds != null && ds.Tables.Count > 0)
+            {
+                obj.userList = ds.Tables[0];
+            }
+            return View(obj);
         }
         [HttpPost]
         public ActionResult ApprovePayent(Reports obj)
         {
             DataSet ds = obj.GetPaymentList();
-            obj.userList = ds.Tables[0];
+            if (ds != null && ds.Tables.Count > 0)
+            {
+                obj.userList = ds.Tables[0];
+            }
             return View(obj);
         }
         public ActionResult DeletePayment(string id)
@@ -3084,7 +3126,7 @@ namespace RealEstateRegalSpace.Controllers
                 {
                     try
                     {
-                        string msg = "YOUR CHEQUE OF RS " + ds.Tables[0].Rows[0]["PaidAmount"].ToString() + "IS BOUNCE BY THE BANK PLEASE CONTACT CRYSTAL STAR INFRA DEVELOPERS. Kindly login" + SoftwareDetails.Website + " Thankyou";
+                        string msg = "YOUR CHEQUE OF RS " + ds.Tables[0].Rows[0]["PaidAmount"].ToString() + "IS BOUNCE BY THE BANK PLEASE CONTACT ANANTJIT INFRAWORLD. Kindly login" + SoftwareDetails.Website + " Thankyou";
                         BLSMS.SendSMSNew(ds.Tables[0].Rows[0]["Mobile"].ToString(), msg);
                     }
                     catch { }
@@ -3561,6 +3603,7 @@ namespace RealEstateRegalSpace.Controllers
                 {
                     model.AddedBy = Session["Pk_AdminId"].ToString();
                     model.CommissionType = "Level";
+                    model.RegistrationBy = "Admin";
                     dsRegistration = model.AssociateRegistration();
                 }
                 else
@@ -3589,13 +3632,13 @@ namespace RealEstateRegalSpace.Controllers
                             string mob = model.Contact;
                             try
                             {
-                                string msg = "Dear " + name + " Welcome to CRYSTAL STAR INFRA DEVELOPERS.Your Login Id " + id + " and Password is " + pass + ". Kindly login" + SoftwareDetails.Website + " Thankyou";
+                                string msg = "Dear " + name + " Welcome to ANANTJIT INFRAWORLD.Your Login Id " + id + " and Password is " + pass + ". Kindly login" + SoftwareDetails.Website + " Thankyou";
                                 BLSMS.SendSMSNew(model.Contact, msg);
                             }
                             catch { }
                             try
                             {
-                                string msg = "Dear " + name + " Welcome to CRYSTAL STAR INFRA DEVELOPERS.Your Login Id " + id + " and Password is " + pass + ". Kindly login" + SoftwareDetails.Website + " Thankyou";
+                                string msg = "Dear " + name + " Welcome to ANANTJIT INFRAWORLD.Your Login Id " + id + " and Password is " + pass + ". Kindly login" + SoftwareDetails.Website + " Thankyou";
                                 BLSMS.SendSMSNew("9795710000", msg);
                             }
                             catch { }
@@ -3813,6 +3856,7 @@ namespace RealEstateRegalSpace.Controllers
                     ViewBag.ReceiptNo = ds.Tables[0].Rows[0]["ReceiptNo"].ToString();
                     ViewBag.ProjectName = ds.Tables[0].Rows[0]["ProjectName"].ToString();
                     ViewBag.PlotNumber = ds.Tables[0].Rows[0]["PlotNumber"].ToString();
+                    ViewBag.BookingNo = ds.Tables[0].Rows[0]["BookingNo"].ToString();
                     ViewBag.DepositeDate = ds.Tables[0].Rows[0]["DepositeDate"].ToString();
                     ViewBag.PaymentMode = ds.Tables[0].Rows[0]["PaymentMode"].ToString();
                     ViewBag.TransactionNo = ds.Tables[0].Rows[0]["TransactionNo"].ToString();
@@ -3868,9 +3912,101 @@ namespace RealEstateRegalSpace.Controllers
 
         public ActionResult PayoutReport(Reports obj)
         {
+            obj.FromDate = string.IsNullOrEmpty(obj.FromDate) ? null : Common.ConvertToSystemDate(obj.FromDate, "dd/MM/yyyy");
+            obj.Todate = string.IsNullOrEmpty(obj.Todate) ? null : Common.ConvertToSystemDate(obj.Todate, "dd/MM/yyyy");
+            obj.LoginId = string.IsNullOrEmpty(obj.LoginId) ? null : obj.LoginId;
             DataSet ds = obj.GetPayoutReport();
-            obj.payoutData = ds.Tables[0];
+            if (ds != null && ds.Tables.Count > 0)
+            {
+                obj.payoutData = ds.Tables[0];
+            }
+            else
+            {
+                obj.payoutData = new DataTable();
+            }
             return View(obj);
+        }
+
+        public ActionResult MonthlyPayoutReport()
+        {
+            Reports model = new Reports();
+            #region BindMonth
+            List<SelectListItem> ddlMonth = new List<SelectListItem>();
+            ddlMonth.Add(new SelectListItem { Text = "Select Month", Value = "0" });
+            ddlMonth.Add(new SelectListItem { Text = "January", Value = "1" });
+            ddlMonth.Add(new SelectListItem { Text = "February", Value = "2" });
+            ddlMonth.Add(new SelectListItem { Text = "March", Value = "3" });
+            ddlMonth.Add(new SelectListItem { Text = "April", Value = "4" });
+            ddlMonth.Add(new SelectListItem { Text = "May", Value = "5" });
+            ddlMonth.Add(new SelectListItem { Text = "June", Value = "6" });
+            ddlMonth.Add(new SelectListItem { Text = "July", Value = "7" });
+            ddlMonth.Add(new SelectListItem { Text = "August", Value = "8" });
+            ddlMonth.Add(new SelectListItem { Text = "September", Value = "9" });
+            ddlMonth.Add(new SelectListItem { Text = "October", Value = "10" });
+            ddlMonth.Add(new SelectListItem { Text = "November", Value = "11" });
+            ddlMonth.Add(new SelectListItem { Text = "December", Value = "12" });
+            ViewBag.ddlMonth = ddlMonth;
+            #endregion
+
+            #region BindYear
+            List<SelectListItem> ddlYear = new List<SelectListItem>();
+            ddlYear.Add(new SelectListItem { Text = "Select Year", Value = "0" });
+            int currentYear = DateTime.Now.Year;
+            for (int y = currentYear - 5; y <= currentYear + 5; y++)
+            {
+                ddlYear.Add(new SelectListItem { Text = y.ToString(), Value = y.ToString() });
+            }
+            ViewBag.ddlYear = ddlYear;
+            #endregion
+
+            DataSet ds = model.GetMonthlyPayoutReport();
+            if (ds != null && ds.Tables.Count > 0)
+            {
+                model.lstDetails = ds.Tables[0];
+            }
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ActionName("MonthlyPayoutReport")]
+        public ActionResult MonthlyPayoutReportPost(Reports model)
+        {
+            #region BindMonth
+            List<SelectListItem> ddlMonth = new List<SelectListItem>();
+            ddlMonth.Add(new SelectListItem { Text = "Select Month", Value = "0" });
+            ddlMonth.Add(new SelectListItem { Text = "January", Value = "1" });
+            ddlMonth.Add(new SelectListItem { Text = "February", Value = "2" });
+            ddlMonth.Add(new SelectListItem { Text = "March", Value = "3" });
+            ddlMonth.Add(new SelectListItem { Text = "April", Value = "4" });
+            ddlMonth.Add(new SelectListItem { Text = "May", Value = "5" });
+            ddlMonth.Add(new SelectListItem { Text = "June", Value = "6" });
+            ddlMonth.Add(new SelectListItem { Text = "July", Value = "7" });
+            ddlMonth.Add(new SelectListItem { Text = "August", Value = "8" });
+            ddlMonth.Add(new SelectListItem { Text = "September", Value = "9" });
+            ddlMonth.Add(new SelectListItem { Text = "October", Value = "10" });
+            ddlMonth.Add(new SelectListItem { Text = "November", Value = "11" });
+            ddlMonth.Add(new SelectListItem { Text = "December", Value = "12" });
+            ViewBag.ddlMonth = ddlMonth;
+            #endregion
+
+            #region BindYear
+            List<SelectListItem> ddlYear = new List<SelectListItem>();
+            ddlYear.Add(new SelectListItem { Text = "Select Year", Value = "0" });
+            int currentYear = DateTime.Now.Year;
+            for (int y = currentYear - 5; y <= currentYear + 5; y++)
+            {
+                ddlYear.Add(new SelectListItem { Text = y.ToString(), Value = y.ToString() });
+            }
+            ViewBag.ddlYear = ddlYear;
+            #endregion
+
+            DataSet ds = model.GetMonthlyPayoutReport();
+            if (ds != null && ds.Tables.Count > 0)
+            {
+                model.lstDetails = ds.Tables[0];
+            }
+            return View(model);
         }
 
         public ActionResult UnBlockMember(string UserID)
@@ -3879,6 +4015,38 @@ namespace RealEstateRegalSpace.Controllers
             obj.Fk_UserId = Crypto.Decrypt(UserID);
             obj.AddedBy = Session["Pk_AdminId"].ToString();
             DataSet ds = obj.BlockUser();
+            return RedirectToAction("AssociateList");
+        }
+
+        public ActionResult ApproveAssociate(string UserID)
+        {
+            try
+            {
+                TraditionalAssociate obj = new TraditionalAssociate();
+                obj.Fk_UserId = Crypto.Decrypt(UserID);
+                obj.AddedBy = Session["Pk_AdminId"].ToString();
+                
+                System.Data.SqlClient.SqlParameter[] para = {
+                                          new System.Data.SqlClient.SqlParameter("@Fk_UserId", obj.Fk_UserId),
+                                          new System.Data.SqlClient.SqlParameter("@ApprovedBy", obj.AddedBy)
+                                      };
+                DataSet ds = Connection.ExecuteQuery("ApproveAssociate", para);
+                if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                {
+                    if (ds.Tables[0].Rows[0]["MSG"].ToString() == "1")
+                    {
+                        TempData["Registration"] = "Associate approved/activated successfully.";
+                    }
+                    else
+                    {
+                        TempData["Registration"] = ds.Tables[0].Rows[0]["ErrorMessage"].ToString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["Registration"] = ex.Message;
+            }
             return RedirectToAction("AssociateList");
         }
 
@@ -4042,18 +4210,25 @@ namespace RealEstateRegalSpace.Controllers
         }
         public ActionResult ApprovePayoutRequest(string id, string PaymentMode, string TransactionNumber, string TransactionDate, string BankName, string BankBranch, string Fk_BankId, string AMount)
         {
-            Wallet obj = new Wallet();
-            obj.Fk_UserId = id;
-            obj.AddedBy = Session["Pk_AdminId"].ToString();
-            obj.PaymentMode = PaymentMode;
-            obj.TransactionNumber = TransactionNumber;
-            obj.TransactionDate = string.IsNullOrEmpty(TransactionDate) ? null : Common.ConvertToSystemDate(TransactionDate, "dd/MM/yyyy");
-            obj.BankName = BankName;
-            obj.BankBranch = BankBranch;
-            obj.Fk_BankId = Fk_BankId;
-            obj.Amount = AMount;
-            DataSet ds = obj.ApprovePayoutRequest();
-            return RedirectToAction("PayoutRequestList");
+            try
+            {
+                Wallet obj = new Wallet();
+                obj.Fk_UserId = id;
+                obj.AddedBy = Session["Pk_AdminId"] != null ? Session["Pk_AdminId"].ToString() : "1";
+                obj.PaymentMode = PaymentMode;
+                obj.TransactionNumber = TransactionNumber;
+                obj.TransactionDate = string.IsNullOrEmpty(TransactionDate) ? null : Common.ConvertToSystemDate(TransactionDate, "dd/MM/yyyy");
+                obj.BankName = BankName;
+                obj.BankBranch = BankBranch;
+                obj.Fk_BankId = Fk_BankId;
+                obj.Amount = AMount;
+                DataSet ds = obj.ApprovePayoutRequest();
+                return Json(new { status = true, message = "Payment Approved Successfully" }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { status = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
         }
 
         public ActionResult ExpenseManagement()
@@ -4133,17 +4308,40 @@ namespace RealEstateRegalSpace.Controllers
             ViewBag.ddlPlotStatus = ddlPlotStatus;
             #endregion ddlPlotStatus
 
-            obj1.Status = string.IsNullOrEmpty(Status) ? obj1.Status : Status;
+            obj1.Status = string.IsNullOrEmpty(Status) ? (string.IsNullOrEmpty(obj1.Status) ? "Booked" : obj1.Status) : Status;
             obj1.FromDate = string.IsNullOrEmpty(obj1.FromDate) ? null : Common.ConvertToSystemDate(obj1.FromDate, "dd/MM/yyyy");
             obj1.Todate = string.IsNullOrEmpty(obj1.Todate) ? null : Common.ConvertToSystemDate(obj1.Todate, "dd/MM/yyyy");
             DataSet ds = obj1.GetPlotAreaReport();
-            obj1.lstDetails = ds.Tables[0];
-            if (ds.Tables[0].Rows.Count > 0)
+            if (ds != null && ds.Tables.Count > 0)
             {
-                ViewBag.TotalPaidSqft = double.Parse(ds.Tables[0].Compute("sum(PaidSqft)", "").ToString()).ToString("0.00");
-                ViewBag.TotalNetPlotAmount = double.Parse(ds.Tables[0].Compute("sum(NetPlotAmount)", "").ToString()).ToString("0.00");
-                ViewBag.TotalPaidAMount = double.Parse(ds.Tables[0].Compute("sum(PaidAMount)", "").ToString()).ToString("0.00");
-                ViewBag.TotalDueAmount = double.Parse(ds.Tables[0].Compute("sum(DueAmount)", "").ToString()).ToString("0.00");
+                obj1.lstDetails = ds.Tables[0];
+                if (ds.Tables[0].Rows.Count > 0)
+                {
+                    object sumSqft = ds.Tables[0].Compute("sum(PaidSqft)", "");
+                    object sumNetPlot = ds.Tables[0].Compute("sum(NetPlotAmount)", "");
+                    object sumPaid = ds.Tables[0].Compute("sum(PaidAMount)", "");
+                    object sumDue = ds.Tables[0].Compute("sum(DueAmount)", "");
+
+                    ViewBag.TotalPaidSqft = sumSqft != DBNull.Value ? double.Parse(sumSqft.ToString()).ToString("0.00") : "0.00";
+                    ViewBag.TotalNetPlotAmount = sumNetPlot != DBNull.Value ? double.Parse(sumNetPlot.ToString()).ToString("0.00") : "0.00";
+                    ViewBag.TotalPaidAMount = sumPaid != DBNull.Value ? double.Parse(sumPaid.ToString()).ToString("0.00") : "0.00";
+                    ViewBag.TotalDueAmount = sumDue != DBNull.Value ? double.Parse(sumDue.ToString()).ToString("0.00") : "0.00";
+                }
+                else
+                {
+                    ViewBag.TotalPaidSqft = "0.00";
+                    ViewBag.TotalNetPlotAmount = "0.00";
+                    ViewBag.TotalPaidAMount = "0.00";
+                    ViewBag.TotalDueAmount = "0.00";
+                }
+            }
+            else
+            {
+                obj1.lstDetails = new DataTable();
+                ViewBag.TotalPaidSqft = "0.00";
+                ViewBag.TotalNetPlotAmount = "0.00";
+                ViewBag.TotalPaidAMount = "0.00";
+                ViewBag.TotalDueAmount = "0.00";
             }
 
             return View(obj1);
@@ -5620,6 +5818,7 @@ namespace RealEstateRegalSpace.Controllers
                 {
                     model.AddedBy = Session["Pk_AdminId"].ToString();
                     model.CommissionType = "Direct";
+                    model.RegistrationBy = "Admin";
                     dsRegistration = model.AssociateRegistration();
                 }
                 else
@@ -5654,7 +5853,7 @@ namespace RealEstateRegalSpace.Controllers
                             catch { }
                             try
                             {
-                                string msg = "Dear " + name + " Welcome to CRYSTAL STAR INFRA DEVELOPERS.Your Login Id " + id + " and Password is " + pass + ". Kindly login" + SoftwareDetails.Website + " Thankyou";
+                                string msg = "Dear " + name + " Welcome to ANANTJIT INFRAWORLD.Your Login Id " + id + " and Password is " + pass + ". Kindly login" + SoftwareDetails.Website + " Thankyou";
                                 BLSMS.SendSMSNew("9795710000", msg);
                             }
                             catch { }

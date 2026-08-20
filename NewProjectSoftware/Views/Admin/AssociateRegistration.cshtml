@@ -150,7 +150,7 @@
                             $('<option></option>').val(Sectorcount.Value).html(Sectorcount.Text));
 
                     });
-                    $("#DesignationID").val(1);
+                    $("#DesignationID").val(data.SponsorDesignationID);
                 }
                 else if (data.Result == "no") {
                     $("#sponsorName").val('');

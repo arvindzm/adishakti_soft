@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <title>@ViewBag.Title - Anantjit Infraworld</title>
+    <!--Morris Chart CSS -->
+    <link rel="stylesheet" href="../../plugins/morris/morris.css">
+    <link href="../../plugins/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" type="text/css" />
+    <link href="../../plugins/datatables/buttons.bootstrap4.min.css" rel="stylesheet" type="text/css" />
+    <!-- Responsive datatable examples -->
+    <link href="../../plugins/datatables/responsive.bootstrap4.min.css" rel="stylesheet" type="text/css" />
+    <link href="/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <link href="/assets/css/metismenu.min.css" rel="stylesheet" type="text/css">
+    <link href="/assets/css/icons.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link href="/assets/css/style.css" rel="stylesheet" />
+    <link href="/assets/css/premium-sidebar.css" rel="stylesheet" />
+    <link href="/assets/css/premium-content.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <style>
+        #divload {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            z-index: 9999;
+            background: url("https://thumbs.gfycat.com/LameDifferentBalloonfish-small.gif") no-repeat center center rgba(0,0,0,0.25);
+        }
+    </style>
+</head>
+<body>
+    <div id="wrapper">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <a href="/Associate/DashBoard" class="sidebar-header">
+                <img src="@Url.Content("~/files/assets/images/logo-black.png")" alt="ANANTJIT INFRAWORLD">
+                <div class="brand-details">
+                    <span class="brand-name">Anantjit Infraworld Realestate</span>
+                </div>
+            </a>
+
+            <div class="sidebar-menu">
+                <ul id="side-menu">
+                    <li data-title="Dashboard">
+                        <a href="/Associate/DashBoard">
+                            <i class="fas fa-tachometer-alt fa-fw"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+
+                    <li class="has-submenu" data-title="Profile">
+                        <a href="javascript:void(0);" class="menu-link">
+                            <i class="fas fa-user-circle fa-fw"></i>
+                            <span>My Profile</span>
+                            <i class="fas fa-chevron-down arrow"></i>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="/Associate/UpdateProfile">Update Profile</a></li>
+                            <li><a href="/Associate/KYCDocuments">KYC Documents</a></li>
+                            <li><a href="/Associate/ChangePassword">Change Password</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="has-submenu" data-title="Team">
+                        <a href="javascript:void(0);" class="menu-link">
+                            <i class="fas fa-handshake fa-fw"></i>
+                            <span>My Team</span>
+                            <i class="fas fa-chevron-down arrow"></i>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="/Associate/AssociateRegistration">Associate Registration</a></li>
+                            <li><a href="/Associate/Direct">Direct List</a></li>
+                            <li><a href="/Associate/Downline">Downline List</a></li>
+                            <li><a href="/Associate/Tree">Tree View</a></li>
+                            <li><a href="/Associate/BinaryTree">Binary Tree View</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="has-submenu" data-title="Business">
+                        <a href="javascript:void(0);" class="menu-link">
+                            <i class="fas fa-chart-line fa-fw"></i>
+                            <span>Business & Bookings</span>
+                            <i class="fas fa-chevron-down arrow"></i>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="/Associate/BookingList">Booking List</a></li>
+                            <li><a href="/Associate/BusinessReport">Business Report</a></li>
+                            <li><a href="/Associate/PlotAvailbilty">Plot Availability</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="has-submenu" data-title="Payout">
+                        <a href="javascript:void(0);" class="menu-link">
+                            <i class="fas fa-money-bill-wave fa-fw"></i>
+                            <span>Accounts & Payout</span>
+                            <i class="fas fa-chevron-down arrow"></i>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="/Associate/PayoutRequest">Payout Request</a></li>
+                            <li><a href="/Associate/PayoutLedger">Payout Ledger</a></li>
+                            <li><a href="/Associate/PayoutReport">Payout Report</a></li>
+                            <li><a href="/Associate/AdvancePaymentList">Advance Payment List</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <img src="@Url.Content(Session["UserImage"] != null && Session["UserImage"].ToString() != "" ? Session["UserImage"].ToString() : "~/files/assets/images/user.png")" alt="Associate">
+                <div class="user-info">
+                    <span class="user-name">@Session["FullName"]</span>
+                    <span class="user-role">Associate (ID: @Session["LoginId"])</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="loader" id="divload"></div>
+            
+            <header class="content-header">
+                <div class="header-left">
+                    <button id="sidebarToggle" class="btn-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="breadcrumb-container">
+                        Home / <span class="active">@ViewBag.Title</span>
+                    </div>
+                </div>
+
+                <div class="header-tools">
+                    <div class="header-icons">
+                        <div class="dropdown notification-list nav-pro-img">
+                            <a class="dropdown-toggle nav-link arrow-none nav-user" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-cog"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right profile-dropdown">
+                                <a class="dropdown-item" href="/Associate/UpdateProfile"><i class="mdi mdi-account-circle"></i> Profile</a>
+                                <a class="dropdown-item" href="/Associate/ChangePassword"><i class="mdi mdi-settings"></i> Change Password</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" href="/Home/Login"><i class="mdi mdi-power text-danger"></i> Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-body">
+                @RenderBody()
+            </div>
+
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center text-md-left">
+                            &copy; @DateTime.Now.Year <span class="font-weight-bold">Anantjit Infraworld</span>. All Rights Reserved.
+                        </div>
+                        <div class="col-md-6 text-center text-md-right mt-2 mt-md-0">
+                            Developed by: <a href="https://auctechitsolutions.in/" target="_blank" class="developer-link">Auctech IT Solutions</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    @RenderSection("Header", required: false)
+    
+    <script src="../../assets/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/jquery.slimscroll.js"></script>
+    <script src="../../assets/js/waves.min.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Universal Datepicker Initializer
+            function bindUniversalDatepickers() {
+                $('input[id*="Date"], input[name*="Date"], input[placeholder*="date"], input[placeholder*="Date"], input[placeholder*="dd/mm/yyyy"], .datepicker, #FromDate, #Todate, #TransactionDate, #JoiningDate, #StartDate, #EndDate').each(function() {
+                    if (!$(this).hasClass('hasDatepicker')) {
+                        $(this).datepicker({
+                            dateFormat: 'dd/mm/yy',
+                            changeMonth: true,
+                            changeYear: true,
+                            yearRange: "-100:+20"
+                        });
+                    }
+                    $(this).removeAttr('readonly');
+                });
+            }
+
+            bindUniversalDatepickers();
+
+            $(document).on('focus click', 'input[id*="Date"], input[name*="Date"], input[placeholder*="date"], input[placeholder*="Date"], input[placeholder*="dd/mm/yyyy"], .datepicker, #FromDate, #Todate, #TransactionDate, #JoiningDate, #StartDate, #EndDate', function() {
+                if (!$(this).hasClass('hasDatepicker')) {
+                    $(this).datepicker({
+                        dateFormat: 'dd/mm/yy',
+                        changeMonth: true,
+                        changeYear: true,
+                        yearRange: "-100:+20"
+                    }).datepicker('show');
+                }
+                $(this).removeAttr('readonly');
+            });
+
+            // Sidebar Toggle Logic
+            $('#sidebarToggle').click(function() {
+                $('#wrapper').toggleClass('collapsed-sidebar');
+                
+                // Reset open menus when collapsing
+                if ($('#wrapper').hasClass('collapsed-sidebar')) {
+                    $('.has-submenu').removeClass('open');
+                    $('.submenu').hide(); // Instantly hide any accordion-opened menus
+                } else {
+                    // Restore active menu's parent if in expanded mode
+                    $('.has-submenu.active-parent').addClass('open').find('.submenu').show();
+                }
+
+                // Save state to localStorage
+                var isCollapsed = $('#wrapper').hasClass('collapsed-sidebar');
+                localStorage.setItem('sidebar-collapsed', isCollapsed);
+            });
+
+            // Restore sidebar state on load
+            if (localStorage.getItem('sidebar-collapsed') === 'true') {
+                $('#wrapper').addClass('collapsed-sidebar');
+            }
+
+            // Toggle the dropdown menu when the dropdown toggle is clicked
+            $('.dropdown-toggle').click(function () {
+                $(this).next('.dropdown-menu').toggleClass('show');
+            });
+
+            // Close the dropdown menu when clicking outside of it
+            $(document).click(function (e) {
+                if (!$(e.target).closest('.dropdown').length) {
+                    $('.dropdown-menu').removeClass('show');
+                }
+            });
+
+            // Handle Floating Submenu positioning in collapsed mode
+            $(document).on('mouseenter', '.collapsed-sidebar .has-submenu', function() {
+                var $submenu = $(this).find('.submenu');
+                var offset = $(this).offset();
+                var scrollTop = $(window).scrollTop();
+                
+                $submenu.css({
+                    'top': (offset.top - scrollTop) + 'px'
+                });
+            });
+        });
+    </script>
+    
+    <script>
+        $(document).ready(function () {
+            $("#divload").css({ 'display': 'none' });
+        });
+    </script>
+
+    <script>
+        $(document).ready(function() {
+            // Sidebar Active State Tracking
+            var currentUrl = window.location.pathname;
+            $('#side-menu a').each(function() {
+                var href = $(this).attr('href');
+                if (href && (currentUrl === href || currentUrl.indexOf(href) === 0)) {
+                    $(this).closest('li').addClass('active');
+                    
+                    // If it's a submenu item, open and highlight the parent
+                    var $parentSubmenu = $(this).closest('.submenu');
+                    if ($parentSubmenu.length > 0) {
+                        $parentSubmenu.parent('.has-submenu').addClass('open active-parent');
+                        $parentSubmenu.show();
+                    }
+                }
+            });
+
+            // Menu accordion logic
+            $('.menu-link').on('click', function(e) {
+                if ($('#wrapper').hasClass('collapsed-sidebar')) return;
+
+                var $li = $(this).parent();
+                if ($li.hasClass('open')) {
+                    $li.removeClass('open');
+                    $li.find('.submenu').slideUp();
+                } else {
+                    $('.has-submenu').removeClass('open').find('.submenu').slideUp();
+                    $li.addClass('open');
+                    $li.find('.submenu').slideDown();
+                }
+            });
+        });
+    </script>
+    @RenderSection("Script", required: false)
+</body>
+</html>

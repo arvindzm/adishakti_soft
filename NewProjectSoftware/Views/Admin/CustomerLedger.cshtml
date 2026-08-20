@@ -1,4 +1,4 @@
-@model RealEstateRegalSpace.Models.Reports
+﻿@model RealEstateRegalSpace.Models.Reports
 
 @{
     ViewBag.Title = "Customer Ledger";
@@ -240,9 +240,9 @@
                                 '<td class="text-center small">' + data.details[i].TransactionDate + '</td>' +
                                 '<td class="small">' + data.details[i].Particular + '</td>' +
                                 '<td class="small">' + data.details[i].CreditTo + '</td>' +
-                                '<td class="text-right text-info">₹ ' + data.details[i].NetPlotAmount + '</td>' +
-                                '<td class="text-right text-success font-weight-bold">₹ ' + data.details[i].PaidAmount + '</td>' +
-                                '<td class="text-right font-weight-bold text-dark">₹ ' + data.details[i].Balance + '</td>' +
+                                '<td class="text-right text-info">Rs. ' + data.details[i].NetPlotAmount + '</td>' +
+                                '<td class="text-right text-success font-weight-bold">Rs. ' + data.details[i].PaidAmount + '</td>' +
+                                '<td class="text-right font-weight-bold text-dark">Rs. ' + data.details[i].Balance + '</td>' +
                                 '</tr>';
                             tableBody.append(row);
                         }
@@ -250,9 +250,9 @@
                         var footer = '<tfoot class="bg-light font-weight-bold">' +
                             '<tr>' +
                             '<td colspan="3" class="text-right py-3">Total Summary:</td>' +
-                            '<td class="text-right text-info py-3">₹ ' + data.TotalPlotAmount + '</td>' +
-                            '<td class="text-right text-success py-3">₹ ' + data.TotalPaidAmount + '</td>' +
-                            '<td class="text-right text-danger py-3">₹ ' + data.TotalBalance + '</td>' +
+                            '<td class="text-right text-info py-3">Rs. ' + data.TotalPlotAmount + '</td>' +
+                            '<td class="text-right text-success py-3">Rs. ' + data.TotalPaidAmount + '</td>' +
+                            '<td class="text-right text-danger py-3">Rs. ' + data.TotalBalance + '</td>' +
                             '</tr></tfoot>';
                         $('#example231').append(footer);
                     }

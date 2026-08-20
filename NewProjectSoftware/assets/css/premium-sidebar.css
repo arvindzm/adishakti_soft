@@ -1,11 +1,10 @@
 :root {
-    --sidebar-bg: #b7865d;
-    /* Premium Gold like the logo */
-    --sidebar-active: #8e6645;
-    --sidebar-hover: rgba(255, 255, 255, 0.1);
-    --accent-color: #d4a373;
+    --sidebar-bg: #1e1e2d;
+    --sidebar-active: #7d0110;
+    --sidebar-hover: rgba(190, 2, 25, 0.1);
+    --accent-color: #be0219;
     --text-white: #ffffff;
-    --content-bg: #f8f9fa;
+    --content-bg: #f3f4f6;
     --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
@@ -23,7 +22,7 @@ body {
 /* Sidebar Styling */
 .sidebar {
     width: 260px;
-    background-color: #9e734e;
+    background-color: var(--sidebar-bg);
     color: var(--text-white);
     display: flex;
     flex-direction: column;
@@ -41,12 +40,13 @@ body {
 }
 
 .sidebar-header img {
-    width: 35px;
-    height: 35px;
+    width: 42px;
+    height: 42px;
     background-color: #ffffff;
-    padding: 6px;
-    border-radius: 8px;
+    padding: 4px;
+    border-radius: 10px;
     transition: all 0.3s ease;
+    object-fit: contain;
 }
 
 .sidebar-header .brand-name {
@@ -141,7 +141,7 @@ body {
 }
 
 #side-menu li a:hover i {
-    color: #f5d9ad !important;
+    color: var(--accent-color) !important;
 }
 
 .sidebar-footer {
@@ -156,7 +156,7 @@ body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    border: 2px solid #9c27b0;
+    border: 2px solid var(--accent-color);
 }
 
 .user-info .user-name {
@@ -295,7 +295,7 @@ body {
 }
 
 .submenu li a:hover {
-    color: #f5d9ad !important;
+    color: var(--accent-color) !important;
 }
 
 .submenu li a::before {
@@ -448,7 +448,7 @@ body {
     top: 0;
     /* Will be set by JS */
     width: 240px;
-    background: #4a148c !important;
+    background: var(--sidebar-bg) !important;
     opacity: 0;
     visibility: hidden;
     transform: translateX(15px);

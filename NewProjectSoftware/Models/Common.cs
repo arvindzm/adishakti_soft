@@ -264,14 +264,14 @@ namespace RealEstateRegalSpace.Models
 
         public class SoftwareDetails
         {
-            public static string CompanyName = "CRYSTAL STAR INFRA DEVELOPERS";
+            public static string CompanyName = "ANANTJIT INFRAWORLD";
             public static string CompanyAddress = "Bh, Lucknow";
             public static string Pin1 = "226005";
             public static string State1 = "Uttar Pradesh";
             public static string City1 = "Lucknow";
             public static string ContactNo = "0522 0000000000";
-            public static string Website = "crystalstarinfradevelopers.com";
-            public static string EmailID = "info@crystalstarinfradevelopers.com";
+            public static string Website = "anantjitinfraworld.com";
+            public static string EmailID = "info@anantjitinfraworld.com";
         }
 
 

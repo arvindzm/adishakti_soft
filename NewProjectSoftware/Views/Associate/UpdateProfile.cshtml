@@ -5,125 +5,82 @@
     Layout = "~/Views/Shared/Layout.cshtml";
 }
 
-@section Header{
-    <div class="row align-items-center">
-        <div class="col-md-8">
-            <div class="page-header-title">
-                <h5 class="m-b-10">Profile </h5>
-
-            </div>
-        </div>
-        <div class="col-md-4">
-            <ul class="breadcrumb">
-                <li class="breadcrumb-item">
-                    <a href="javascript:void(0)"> <i class="fa fa-home"></i> </a>
-                </li>
-
-
-                <li class="breadcrumb-item">
-                    <a href="javascript:void(0);">Update Profile</a>
-                </li>
-
-            </ul>
-        </div>
-    </div>
-}
-
-
 @using (Html.BeginForm("UpdateProfile", "Associate", FormMethod.Post, new { @id = "form1", enctype = "multipart/form-data" }))
 {
-    <div class="card">
-        <div class="card-header">
-            <h5>Update Profile</h5>
-
-        </div>
-        <div class="card-block">
-
-            <!-- Page-Title -->
-
-            <div class="form-group row">
-                <div class="col-lg-12">
-
-                    <div class="row">
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>First Name</label>
-                                @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", @placeholder = "First Name" })
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>Last Name</label>
-                                @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", @placeholder = "Last Name" })
-
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>Mobile No</label>
-                                @Html.TextBoxFor(m => m.Mobile, new { @class = "form-control", @placeholder = "Mobile No", @readonly = "re" })
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row gutters">
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>Email</label>
-                                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @placeholder = "Email" })
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>Account No</label>
-                                @Html.TextBoxFor(m => m.AccountNo, new { @class = "form-control", @placeholder = "Account No" })
-
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>Bank Name</label>
-                                @Html.TextBoxFor(m => m.BankName, new { @class = "form-control", @placeholder = "Bank Name" })
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row gutters">
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>Bank Branch</label>
-                                @Html.TextBoxFor(m => m.BankBranch, new { @class = "form-control", @placeholder = "Bank Branch" })
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>IFSC</label>
-                                @Html.TextBoxFor(m => m.IFSC, new { @class = "form-control", @placeholder = "IFSC" })
-
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-lg col-md-4 col-sm-4 col-12">
-                            <div class="form-group">
-                                <label>Profile Pic</label>
-                                <input type="file" name="postedFile" id="Image" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row gutters">
-
-                        <div class="col-xl-6 col-lg col-md-6 col-sm-6 col-12">
-                            <div class="form-group">
-                                <br />
-                                <input class="btn btn-success" type="submit" onclick="return validateform();" value="Update Profile" id="btnchange" name="Update Profile" />
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <p style="color:red">@TempData["Profile"] </p>
-                    </div>
-
+    <div class="container-fluid">
+        <!-- Page-Title -->
+        <div class="page-title-box">
+            <div class="row align-items-center">
+                <div class="col-sm-6">
+                    <h4 class="page-title">Update Profile</h4>
                 </div>
+            </div>
+        </div>
+
+        <div class="wizard-card animate-up">
+            <div class="card-header-premium">
+                <i class="fas fa-user-edit mr-2"></i> Profile Details
+            </div>
+            <div class="p-4">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">First Name</label>
+                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", @placeholder = "First Name", @style="height: 45px;" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">Last Name</label>
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", @placeholder = "Last Name", @style="height: 45px;" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">Mobile No</label>
+                        @Html.TextBoxFor(m => m.Mobile, new { @class = "form-control", @placeholder = "Mobile No", @readonly = "readonly", @style="height: 45px;" })
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">Email</label>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @placeholder = "Email", @style="height: 45px;" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">Account No</label>
+                        @Html.TextBoxFor(m => m.AccountNo, new { @class = "form-control", @placeholder = "Account No", @style="height: 45px;" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">Bank Name</label>
+                        @Html.TextBoxFor(m => m.BankName, new { @class = "form-control", @placeholder = "Bank Name", @style="height: 45px;" })
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">Bank Branch</label>
+                        @Html.TextBoxFor(m => m.BankBranch, new { @class = "form-control", @placeholder = "Bank Branch", @style="height: 45px;" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">IFSC</label>
+                        @Html.TextBoxFor(m => m.IFSC, new { @class = "form-control", @placeholder = "IFSC", @style="height: 45px;" })
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="font-weight-bold text-dark">Profile Pic</label>
+                        <input type="file" name="postedFile" id="Image" class="form-control" style="height: auto; padding: 10px;" />
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12 text-center">
+                        <input class="btn btn-success" style="padding: 10px 30px; font-weight: 600; font-size: 1.1rem;" type="submit" onclick="return validateform();" value="Update Profile" id="btnchange" name="Update Profile" />
+                    </div>
+                </div>
+                
+                @if (TempData["Profile"] != null)
+                {
+                    <div class="row mt-3">
+                        <div class="col-md-12 text-center">
+                            <p class="text-danger font-weight-bold">@TempData["Profile"]</p>
+                        </div>
+                    </div>
+                }
             </div>
         </div>
     </div>

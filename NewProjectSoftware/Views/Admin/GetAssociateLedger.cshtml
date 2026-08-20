@@ -1,4 +1,4 @@
-@model RealEstateRegalSpace.Models.Reports
+﻿@model RealEstateRegalSpace.Models.Reports
 
 @{
     ViewBag.Title = "Associate Ledger";
@@ -84,7 +84,7 @@
                         <div class="col-md-3">
                             <div class="p-3 bg-white rounded shadow-sm border-left border-warning">
                                 <div class="small text-muted font-weight-bold mb-1">Advance Payment</div>
-                                <div class="h5 mb-0 text-warning">₹ @ViewBag.AdvancePayment</div>
+                                <div class="h5 mb-0 text-warning">Rs. @ViewBag.AdvancePayment</div>
                             </div>
                         </div>
                     </div>
@@ -127,14 +127,14 @@
                                                     <span class="small text-dark">@Model.customerLedger.Rows[i]["Particular"].ToString()</span>
                                                     @if (Model.customerLedger.Rows[i]["CrAmount1"].ToString() != "0")
                                                     {
-                                                        <span class="badge badge-soft-info ml-2">₹ @Model.customerLedger.Rows[i]["CrAmount1"].ToString()</span>
+                                                        <span class="badge badge-soft-info ml-2">Rs. @Model.customerLedger.Rows[i]["CrAmount1"].ToString()</span>
                                                     }
                                                 </div>
                                                 @if (Model.customerLedger.Rows[i]["Particular"].ToString().Contains("Gross Payout"))
                                                 {
                                                     <div class="mt-1 small border-top pt-1 d-flex justify-content-between text-danger font-weight-bold">
                                                         <span>TDS (5%) Deducted</span>
-                                                        <span>- ₹ @Model.customerLedger.Rows[i]["Charges"].ToString()</span>
+                                                        <span>- Rs. @Model.customerLedger.Rows[i]["Charges"].ToString()</span>
                                                     </div>
                                                 }
                                             </td>
@@ -145,16 +145,16 @@
                                             <td class="text-right text-success font-weight-bold">
                                                 @if (Model.customerLedger.Rows[i]["CrAmount"].ToString() != "0")
                                                 {
-                                                    <span>₹ @Model.customerLedger.Rows[i]["CrAmount"].ToString()</span>
+                                                    <span>Rs. @Model.customerLedger.Rows[i]["CrAmount"].ToString()</span>
                                                 }
                                             </td>
                                             <td class="text-right text-danger font-weight-bold">
                                                 @if (Model.customerLedger.Rows[i]["DrAmount"].ToString() != "0")
                                                 {
-                                                    <span>₹ @Model.customerLedger.Rows[i]["DrAmount"].ToString()</span>
+                                                    <span>Rs. @Model.customerLedger.Rows[i]["DrAmount"].ToString()</span>
                                                 }
                                             </td>
-                                            <td class="text-right font-weight-bold text-dark">₹ @Model.customerLedger.Rows[i]["Balance"].ToString()</td>
+                                            <td class="text-right font-weight-bold text-dark">Rs. @Model.customerLedger.Rows[i]["Balance"].ToString()</td>
                                         </tr>
                                     }
                                 }
@@ -203,6 +203,16 @@
         });
 
         function fvalidate() {
+            var typedVal = $('#txtassociateId').val();
+            if ($('#LoginId').val() == '' && typedVal != '') {
+                // Try to extract login ID from bracket format or use raw typed value
+                if (typedVal.indexOf('[') > -1 && typedVal.indexOf(']') > -1) {
+                    var strsplit = typedVal.split("[");
+                    $('#LoginId').val(strsplit[1].substr(0, strsplit[1].length - 1));
+                } else {
+                    $('#LoginId').val(typedVal.trim());
+                }
+            }
             if ($('#LoginId').val() == '') {
                 $('#txtassociateId').addClass('is-invalid').focus();
                 return false;
@@ -212,6 +222,29 @@
             return true;
         }
     </script>
+    <style>
+        .ui-autocomplete {
+            z-index: 99999 !important;
+            max-height: 250px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            background: #fff;
+            border: 1px solid #ddd;
+            font-family: inherit;
+        }
+        .ui-menu-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .ui-state-active, .ui-widget-content .ui-state-active {
+            background-color: #be0219 !important;
+            color: #fff !important;
+            border: none !important;
+        }
+    </style>
 }
 
 

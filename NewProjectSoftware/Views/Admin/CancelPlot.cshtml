@@ -1,105 +1,345 @@
 @model RealEstateRegalSpace.Models.Plot
 @{
-    ViewBag.Title = "CancelPlot";
+    ViewBag.Title = "Cancel Plot Booking";
     Layout = "~/Views/Shared/AdminLayout.cshtml";
 }
 
-@using (Html.BeginForm("CancelPlot", "Admin", FormMethod.Post, new { @id = "form1" }))
-{
-    <div class="wrapper">
-        <div class="container-fluid">
-            <div class="page-title-box">
-                <div class="row align-items-center">
-                    <div class="col-sm-6">
-                        <h4 class="page-title">Cancel Plot</h4>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <h6 style="color:red">@TempData["CancelPlot"]</h6>
-                            <div class="row">
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        Select Site <span style="color: red">*</span>
-                                        @Html.DropDownListFor(m => m.SiteID, new SelectList(ViewBag.ddlSite, "Value", "Text"), new { @class = "form-control", @onchange = "return onSiteChange();" })
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        Select Sector <span style="color: red">*</span>
-                                        @Html.DropDownListFor(m => m.SectorID, new SelectList(ViewBag.ddlSector, "Value", "Text"), new { @class = "form-control", @onchange = "return onSectorChange();" })
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        Select Block <span style="color: red">*</span>
-                                        @Html.DropDownListFor(m => m.BlockID, new SelectList(ViewBag.ddlBlock, "Value", "Text"), new { @class = "form-control" })
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group">
-                                        Plot Number <span style="color: red">*</span>
-                                        @Html.TextBoxFor(m => m.PlotNumber, new { @class = "form-control", @Placeholder = "Plot Number" })
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-3">
-                                    <input type="submit" name="GetDetails" value="Get Details" class="btn btn-primary" onclick="return validateSearch();" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<div class="container-fluid">
+    <!-- Page-Title -->
+    <div class="page-title-box">
+        <div class="row align-items-center">
+            <div class="col-sm-6">
+                <h4 class="page-title">Cancel Plot Booking</h4>
             </div>
         </div>
     </div>
-}
+
+    <!-- Filter Card -->
+    <div class="wizard-card animate-up mb-4">
+        <div class="card-header-premium">
+            <i class="fas fa-search-location mr-2"></i> Find Active Plot Booking
+        </div>
+        <div class="p-4">
+            @if (TempData["CancelPlot"] != null)
+            {
+                <div class="alert @(TempData["CancelPlot"].ToString().Contains("successfully") ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
+                    <i class="fas @(TempData["CancelPlot"].ToString().Contains("successfully") ? "fa-check-circle" : "fa-exclamation-triangle") mr-2"></i>
+                    @TempData["CancelPlot"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            @using (Html.BeginForm("CancelPlot", "Admin", FormMethod.Post, new { @id = "form1" }))
+            {
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Select Site <span class="text-danger">*</span></label>
+                        @Html.DropDownListFor(m => m.SiteID, new SelectList(ViewBag.ddlSite, "Value", "Text"), new { @class = "form-control", @onchange = "onSiteChange();", @style = "height: 48px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Select Sector <span class="text-danger">*</span></label>
+                        @Html.DropDownListFor(m => m.SectorID, new SelectList(ViewBag.ddlSector, "Value", "Text"), new { @class = "form-control", @onchange = "onSectorChange();", @style = "height: 48px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Select Block</label>
+                        @Html.DropDownListFor(m => m.BlockID, new SelectList(ViewBag.ddlBlock, "Value", "Text"), new { @class = "form-control", @style = "height: 48px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Plot Number <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(m => m.PlotNumber, new { @class = "form-control", @Placeholder = "Enter Plot Number", @style = "height: 48px;" })
+                    </div>
+                </div>
+                <div class="row align-items-center mt-2">
+                    <div class="col-md-3">
+                        <button type="submit" name="GetDetails" value="Get Details" class="btn btn-primary btn-block shadow-sm font-weight-bold" onclick="return validateSearch();" style="height: 48px;">
+                            <i class="fas fa-search mr-2"></i> Get Details
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Booking Details Result -->
+    @if (Model != null && Model.lstPlot != null && Model.lstPlot.Count > 0)
+    {
+        <div class="wizard-card animate-up mb-4">
+            <div class="card-header-premium secondary">
+                <i class="fas fa-file-invoice-dollar mr-2"></i> Active Booking Information
+            </div>
+            <div class="p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 custom-table text-nowrap">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="text-center">Sr No</th>
+                                <th>Booking No</th>
+                                <th>Customer Info</th>
+                                <th>Associate Info</th>
+                                <th>Plot Details</th>
+                                <th>Booking Date</th>
+                                <th class="text-right">Booking Amt</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.lstPlot.Count; i++)
+                            {
+                                var item = Model.lstPlot[i];
+                                <tr>
+                                    <td class="text-center text-muted">@(i + 1)</td>
+                                    <td>
+                                        <span class="badge badge-primary font-weight-bold">@item.BookingNumber</span>
+                                    </td>
+                                    <td>
+                                        <div class="font-weight-bold text-dark">@item.CustomerName</div>
+                                        <span class="badge badge-soft-info">ID: @item.CustomerLoginID</span>
+                                    </td>
+                                    <td>
+                                        <div class="font-weight-bold text-dark">@item.AssociateName</div>
+                                        <span class="badge badge-soft-primary">ID: @item.AssociateLoginID</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-light border font-weight-bold">@item.PlotNumber</span>
+                                    </td>
+                                    <td class="small font-weight-bold text-muted">@item.BookingDate</td>
+                                    <td class="text-right font-weight-bold text-success h6 mb-0">Rs. @item.BookingAmount</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-danger btn-sm font-weight-bold shadow-sm px-3 rounded-pill" 
+                                                onclick="openCancelModal('@item.PK_BookingId', '@item.BookingNumber', '@item.CustomerName', '@item.CustomerLoginID', '@item.PlotNumber', '@item.BookingAmount')">
+                                            <i class="fas fa-times-circle mr-1"></i> Cancel Booking
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal for Cancel Plot Booking -->
+<div class="modal fade" id="cancelModal" tabindex="-1" role="dialog" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            @using (Html.BeginForm("CancelPlotBooking", "Admin", FormMethod.Post, new { @id = "cancelForm" }))
+            {
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title font-weight-bold" id="cancelModalLabel">
+                        <i class="fas fa-exclamation-triangle mr-2"></i> Confirm Plot Booking Cancellation
+                    </h5>
+                    <button type="button" class="close text-white opacity-100" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-warning py-2 px-3 mb-3">
+                        <div><strong>Booking No:</strong> <span id="modalBookingNo" class="font-weight-bold"></span></div>
+                        <div><strong>Customer:</strong> <span id="modalCustName"></span> (<span id="modalCustId" class="text-muted"></span>)</div>
+                        <div><strong>Plot Details:</strong> <span id="modalPlotInfo" class="font-weight-bold"></span></div>
+                    </div>
+
+                    <input type="hidden" name="BookingID" id="modalBookingId" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small font-weight-bold text-muted">Refund / Return Amount (Rs.) <span class="text-danger">*</span></label>
+                            <input type="text" name="PaidAmount" id="modalRefundAmount" class="form-control font-weight-bold text-success" placeholder="Enter Refund Amount" style="height: 45px;" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small font-weight-bold text-muted">Refund Payment Mode <span class="text-danger">*</span></label>
+                            @Html.DropDownListFor(m => m.PaymentMode, new SelectList(ViewBag.ddlPaymentMode, "Value", "Text"), new { @id = "modalPaymentMode", @class = "form-control", @onchange = "CheckPayMode()", @style = "height: 45px;" })
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small font-weight-bold text-muted">Debit From Bank Account</label>
+                            @Html.DropDownListFor(m => m.CreditTo, new SelectList(ViewBag.ddlBank, "Value", "Text"), new { @id = "modalCreditTo", @class = "form-control", @style = "height: 45px;" })
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small font-weight-bold text-muted">Transaction Date <span class="text-danger">*</span></label>
+                            <input type="text" name="TransactionDate" id="modalTxnDate" class="form-control" placeholder="dd/mm/yyyy" readonly="readonly" style="height: 45px; background-color: #fff;" />
+                        </div>
+                    </div>
+
+                    <div class="row divOnlineMode" style="display: none;">
+                        <div class="col-md-4 mb-3">
+                            <label class="small font-weight-bold text-muted">Cheque / Txn Number <span class="text-danger">*</span></label>
+                            <input type="text" name="TransactionNumber" id="modalTxnNo" class="form-control" placeholder="Cheque / Txn No" maxlength="50" style="height: 45px;" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="small font-weight-bold text-muted">Bank Name</label>
+                            <input type="text" name="BankName" id="modalBankName" class="form-control" placeholder="Bank Name" maxlength="100" style="height: 45px;" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="small font-weight-bold text-muted">Bank Branch</label>
+                            <input type="text" name="BankBranch" id="modalBankBranch" class="form-control" placeholder="Bank Branch" maxlength="100" style="height: 45px;" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="small font-weight-bold text-muted">Cancellation Remark / Reason <span class="text-danger">*</span></label>
+                            <textarea name="Remark" id="modalRemark" class="form-control" rows="3" placeholder="Enter reason for cancelling this booking"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-3">
+                    <button type="button" class="btn btn-secondary font-weight-bold" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger font-weight-bold px-4" onclick="return confirmCancelBooking();">
+                        <i class="fas fa-trash-alt mr-1"></i> Confirm & Cancel Booking
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
 
 <script>
     function onSiteChange() {
         var value = $('#SiteID').val();
-        $.ajax({
-            url: '/Admin/GetSectors', type: 'post', dataType: 'json',
-            data: { 'SiteID': value },
-            success: function (data) {
-                $("#SectorID").empty();
-                $("#SectorID").append($('<option/>', { value: 0, text: 'Select Sector' }));
-                $.each(data.ddlSector, function (index, itemData) {
-                    $("#SectorID").append($('<option/>', { value: itemData.Value, text: itemData.Text }));
-                });
-            }
-        });
+        if (value && value != '0') {
+            $.ajax({
+                url: "/Masters/GetSiteDetails",
+                type: "GET",
+                dataType: "JSON",
+                data: { SiteID: value },
+                success: function (data) {
+                    if (data.Result == "yes") {
+                        $("#SectorID").empty();
+                        $("#SectorID").append($('<option></option>').val(0).html('Select Sector'));
+                        $.each(data.ddlSector, function (index, Sectorcount) {
+                            $("#SectorID").append($('<option></option>').val(Sectorcount.Value).html(Sectorcount.Text));
+                        });
+                    } else {
+                        $("#SectorID").empty();
+                        $("#SectorID").append($('<option></option>').val(0).html('Select Sector'));
+                    }
+                    $("#BlockID").empty();
+                    $("#BlockID").append($('<option></option>').val(0).html('Select Block'));
+                }
+            });
+        } else {
+            $("#SectorID").empty();
+            $("#SectorID").append($('<option></option>').val(0).html('Select Sector'));
+            $("#BlockID").empty();
+            $("#BlockID").append($('<option></option>').val(0).html('Select Block'));
+        }
     }
 
     function onSectorChange() {
         var siteID = $('#SiteID').val();
         var sectorID = $('#SectorID').val();
-        $.ajax({
-            url: '/Admin/GetBlockList', type: 'post', dataType: 'json',
-            data: { 'SiteID': siteID, 'SectorID': sectorID },
-            success: function (data) {
-                $("#BlockID").empty();
-                $("#BlockID").append($('<option/>', { value: 0, text: 'Select Block' }));
-                $.each(data.lstBlock, function (index, itemData) {
-                    $("#BlockID").append($('<option/>', { value: itemData.Value, text: itemData.Text }));
-                });
-            }
-        });
+        if (sectorID && sectorID != '0') {
+            $.ajax({
+                url: '/Masters/GetBlockList',
+                type: 'POST',
+                dataType: 'json',
+                data: { 'SiteID': siteID, 'sectorID': sectorID },
+                success: function (data) {
+                    $("#BlockID").empty();
+                    $("#BlockID").append($('<option></option>').val(0).html('Select Block'));
+                    if (data.lstBlock) {
+                        $.each(data.lstBlock, function (index, BlockCount) {
+                            $("#BlockID").append($('<option></option>').val(BlockCount.Value).html(BlockCount.Text));
+                        });
+                    }
+                }
+            });
+        } else {
+            $("#BlockID").empty();
+            $("#BlockID").append($('<option></option>').val(0).html('Select Block'));
+        }
     }
 
     function validateSearch() {
-        if ($('#SiteID').val() == '0') {
+        if (!$('#SiteID').val() || $('#SiteID').val() == '0') {
             alert('Please select Site');
+            $('#SiteID').focus();
             return false;
         }
-        if ($('#PlotNumber').val() == '') {
+        if (!$('#PlotNumber').val()) {
             alert('Please enter Plot Number');
+            $('#PlotNumber').focus();
             return false;
         }
         return true;
+    }
+
+    function openCancelModal(bookingId, bookingNo, custName, custId, plotInfo, bookingAmt) {
+        $('#modalBookingId').val(bookingId);
+        $('#modalBookingNo').text(bookingNo);
+        $('#modalCustName').text(custName);
+        $('#modalCustId').text(custId);
+        $('#modalPlotInfo').text(plotInfo);
+        $('#modalRefundAmount').val(bookingAmt);
+
+        // Set default today's date
+        var today = new Date();
+        var dd = String(today.getDate()).padStart(2, '0');
+        var mm = String(today.getMonth() + 1).padStart(2, '0');
+        var yyyy = today.getFullYear();
+        $('#modalTxnDate').val(dd + '/' + mm + '/' + yyyy);
+
+        $('#modalPaymentMode').val('1'); // Cash default
+        $('.divOnlineMode').hide();
+        $('#modalRemark').val('');
+
+        $('#cancelModal').modal('show');
+    }
+
+    function CheckPayMode() {
+        var mode = $('#modalPaymentMode').val();
+        if (mode != '1' && mode != '0') {
+            $('.divOnlineMode').show();
+        } else {
+            $('.divOnlineMode').hide();
+        }
+    }
+
+    $(document).ready(function() {
+        if ($('#modalTxnDate').datepicker) {
+            $('#modalTxnDate').datepicker({
+                dateFormat: 'dd/mm/yy',
+                changeYear: true,
+                changeMonth: true
+            });
+        }
+    });
+
+    function confirmCancelBooking() {
+        if (!$('#modalRefundAmount').val() || parseFloat($('#modalRefundAmount').val()) < 0) {
+            alert('Please enter a valid Refund Amount');
+            $('#modalRefundAmount').focus();
+            return false;
+        }
+
+        var payMode = $('#modalPaymentMode').val();
+        if (!payMode || payMode == '0') {
+            alert('Please select Payment Mode');
+            $('#modalPaymentMode').focus();
+            return false;
+        }
+
+        if (payMode != '1' && payMode != '0') {
+            if (!$('#modalTxnNo').val()) {
+                alert('Please enter Cheque/Transaction Number');
+                $('#modalTxnNo').focus();
+                return false;
+            }
+        }
+
+        if (!$('#modalRemark').val().trim()) {
+            alert('Please enter Cancellation Remark/Reason');
+            $('#modalRemark').focus();
+            return false;
+        }
+
+        return confirm('WARNING: Are you sure you want to CANCEL this plot booking? This will make the plot available again.');
     }
 </script>

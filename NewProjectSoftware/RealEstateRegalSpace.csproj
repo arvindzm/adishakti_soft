@@ -1467,6 +1467,7 @@
     <Content Include="Views\Admin\LevelManagementreport.cshtml" />
     <Content Include="Views\Admin\LevelMemberRegistration.cshtml" />
     <Content Include="Views\Admin\LevelMemberRegistrationList.cshtml" />
+    <Content Include="Views\Admin\MonthlyPayoutReport.cshtml" />
     <Content Include="Views\Admin\PayEMI.cshtml" />
     <Content Include="Views\Admin\PayoutReport.cshtml" />
     <Content Include="Views\Admin\PayoutRequestList.cshtml" />

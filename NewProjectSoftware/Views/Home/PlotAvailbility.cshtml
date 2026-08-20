@@ -11,7 +11,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Plot Availability | CRYSTAL STAR INFRA DEVELOPERS</title>
+    <title>Plot Availability | ANANTJIT INFRAWORLD</title>
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -22,22 +22,22 @@
 
     <style>
         :root {
-            --primary-color: #b7865d;
-            --accent-color: #8e6645;
-            --bg-light: #fcf8f1;
+            --primary-color: #be0219;
+            --accent-color: #850f13;
+            --bg-light: #f3f4f6;
             --available: #198754;
             --hold: #fd7e14;
             --booked: #dc3747;
-            --allotted: #b7865d;
+            --allotted: #be0219;
             --cancelled: #000000;
             --border-radius: 20px;
-            --box-shadow: 0 15px 40px rgba(183, 134, 93, 0.1);
+            --box-shadow: 0 15px 40px rgba(190, 2, 25, 0.1);
             --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         body {
             font-family: 'Poppins', sans-serif;
-            background: #fcf8f1;
+            background: var(--bg-light);
             color: #2c3e50;
             padding: 40px 0;
             min-height: 100vh;
@@ -63,7 +63,7 @@
         }
 
         .card-header-premium {
-            background: linear-gradient(135deg, #1a120c 0%, #b7865d 100%);
+            background: linear-gradient(135deg, #1e1e2d 0%, #be0219 100%);
             color: #fff;
             padding: 45px 30px;
             border: none;
@@ -92,15 +92,15 @@
         .form-control {
             height: 52px;
             border-radius: 12px;
-            border: 2px solid #f1e4d8;
+            border: 2px solid #e2e8f0;
             font-size: 0.95rem;
             transition: var(--transition);
-            background: #fffbf8;
+            background: #fdfdfd;
         }
 
         .form-control:focus {
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 4px rgba(183, 134, 93, 0.15);
+            box-shadow: 0 0 0 4px rgba(190, 2, 25, 0.15);
             background: #fff;
         }
 
@@ -123,12 +123,12 @@
             transition: var(--transition);
             width: 100%;
             border: none;
-            box-shadow: 0 10px 20px rgba(183, 134, 93, 0.2);
+            box-shadow: 0 10px 20px rgba(190, 2, 25, 0.2);
         }
 
         .btn-search:hover {
             transform: translateY(-3px);
-            box-shadow: 0 15px 30px rgba(183, 134, 93, 0.3);
+            box-shadow: 0 15px 30px rgba(190, 2, 25, 0.3);
             color: #fff;
         }
 
@@ -171,7 +171,7 @@
 
         .status-legend {
             padding: 25px 40px;
-            background: #fffbf8;
+            background: #f8fafc;
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
@@ -207,7 +207,7 @@
         .block-header {
             width: 100%;
             padding: 15px 25px;
-            background: #fdf7f1;
+            background: #fff5f5;
             border-radius: 12px;
             font-weight: 800;
             color: #1e293b;
@@ -303,11 +303,11 @@
         }
 
         .info-card {
-            background: #fffbf8;
+            background: #fff5f5;
             border-radius: 15px;
             padding: 20px;
             margin-bottom: 20px;
-            border: 1px solid #f1e4d8;
+            border: 1px solid #ffe3e3;
         }
 
         .info-label {
@@ -521,8 +521,8 @@
                                 string sIcon = "fa-check-circle";
                                 
                                 if (item.PlotStatus == "Booked") { sClass = "booked"; sIcon = "fa-lock"; }
-                                else if (item.PlotStatus == "Hold") { sClass = "hold"; sIcon = "fa-clock"; }
-                                else if (item.PlotStatus == "Allotted") { sClass = "allotted"; sIcon = "fa-user-check"; }
+                                else if (item.PlotStatus == "Hold" || item.PlotStatus == "On Hold") { sClass = "hold"; sIcon = "fa-clock"; }
+                                else if (item.PlotStatus == "Allotted" || item.PlotStatus == "Registry" || item.PlotStatus == "Registered") { sClass = "allotted"; sIcon = "fa-user-check"; }
                                 else if (item.PlotStatus == "Cancelled") { sClass = "cancelled"; sIcon = "fa-times-circle"; }
 
                                 <div class="plot-box @sClass" 

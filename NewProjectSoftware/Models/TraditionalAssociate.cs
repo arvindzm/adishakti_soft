@@ -12,6 +12,7 @@ namespace RealEstateRegalSpace.Models
     {
         public string CommissionType { get; set; }
         public string DirectPerc { get; set; }
+        public string RegistrationBy { get; set; }
         #region Properties
 
 
@@ -118,9 +119,7 @@ namespace RealEstateRegalSpace.Models
                                       new SqlParameter("@Password", Password),
                                       new SqlParameter("@CommissionType", CommissionType),
                                       new SqlParameter("@DirectPerc",DirectPerc),
-                                    
-
-
+                                      new SqlParameter("@RegistrationBy", RegistrationBy ?? "Associate")
                                   };
             DataSet ds = Connection.ExecuteQuery("Registration", para);
             return ds;

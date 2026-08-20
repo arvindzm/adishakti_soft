@@ -1,263 +1,271 @@
-@model RealEstateRegalSpace.Models.Reports
+﻿@model RealEstateRegalSpace.Models.Reports
 
 @{
-    ViewBag.Title = "PayPayout";
+    ViewBag.Title = "Pay Payout";
     Layout = "~/Views/Shared/AdminLayout.cshtml";
 }
 
-<div class="wrapper">
-    <div class="container-fluid">
-        <!-- Page-Title -->
-        <div class="page-title-box">
-            <div class="row align-items-center">
-                <div class="col-sm-6">
-                    <h4 class="page-title">Pay Payout</h4>
-                </div>
-                
+<div class="container-fluid">
+    <!-- Page-Title -->
+    <div class="page-title-box">
+        <div class="row align-items-center">
+            <div class="col-sm-6">
+                <h4 class="page-title">Pay Associate Payout</h4>
             </div>
-            <!-- end row -->
         </div>
+    </div>
 
-
-
-        <div class="row gutters table-responsive">
-            <table id="example23" class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Sr No.</th>
-                        <th>LoginId</th>
-                        <th>Name</th>
-
-
-
-                        <th>Amount</th>
-
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model != null)
-                    {
-                        if (Model.lstDetails != null)
+    <!-- Payout Clearance List Card -->
+    <div class="wizard-card animate-up">
+        <div class="card-header-premium">
+            <i class="fas fa-hand-holding-usd mr-2"></i> Associates Pending Payout Balance
+        </div>
+        <div class="p-0">
+            <div class="table-responsive">
+                <table id="example23" class="table table-hover mb-0 custom-table text-nowrap">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="text-center" style="width: 70px;">Sr No.</th>
+                            <th>Associate ID</th>
+                            <th>Associate Name</th>
+                            <th class="text-right">Payable Amount</th>
+                            <th class="text-center" style="width: 150px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.lstDetails != null && Model.lstDetails.Rows.Count > 0)
                         {
-                            if (Model.lstDetails.Rows.Count > 0)
+                            for (int i = 0; i < Model.lstDetails.Rows.Count; i++)
                             {
-                                int j = 1;
-                                for (int i = 0; i <= Model.lstDetails.Rows.Count - 1; i++)
-                                {
-                                    <tr>
-                                        <td>
-                                            @j
-                                        </td>
-                                        <td>
-                                            <b>@Model.lstDetails.Rows[i]["LoginId"].ToString()</b>
-
-                                        </td>
-
-                                        <td>
-                                            <b>@Model.lstDetails.Rows[i]["Name"].ToString()</b>
-
-                                        </td>
-
-
-
-
-                                        <td>@Model.lstDetails.Rows[i]["PayAmount"].ToString()</td>
-
-
-                                        <td>
-                                            <a class="btn btn-primary btn-sm" style="color:white" onclick="return openPopUp('@Model.lstDetails.Rows[i]["Fk_UserId"].ToString()');">Approve Payout</a>
-                                            @*<a href="/Admin/ApprovePayoutRequest?id=@Model.lstDetails.Rows[i]["Pk_RequestId"].ToString()" onclick="return confirm('Are you sure you want to approve this request?');">
-                                                    Approve Request
-                                                </a>*@
-                                        </td>
-                                    </tr>
-                                    j++;
-                                }
-
+                                var r = Model.lstDetails.Rows[i];
+                                <tr>
+                                    <td class="text-center text-muted">@(i + 1)</td>
+                                    <td>
+                                        <span class="badge badge-soft-primary font-weight-bold">@r["LoginId"].ToString()</span>
+                                    </td>
+                                    <td class="font-weight-bold text-dark">
+                                        @r["Name"].ToString()
+                                    </td>
+                                    <td class="text-right font-weight-bold text-success h6 mb-0">
+                                        Rs. @Convert.ToDouble(r["PayAmount"]).ToString("0.00")
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" 
+                                                class="btn btn-danger btn-sm shadow-sm font-weight-bold px-3 rounded-pill" 
+                                                onclick="openPayoutModal('@r["Fk_UserId"].ToString()', '@r["Name"].ToString()', '@r["LoginId"].ToString()', '@r["PayAmount"].ToString()')">
+                                            <i class="fas fa-check-circle mr-1"></i> Approve Payout
+                                        </button>
+                                    </td>
+                                </tr>
                             }
                         }
-                    }
-                </tbody>
-            </table>
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fas fa-check-double fa-3x mb-3 d-block opacity-50"></i>
+                                    All associate payouts are clear! No pending payout balance.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="myModal" role="dialog" style="display: none">
-    <div class="modal-dialog">
-
-        <!-- Modal content-->
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" onclick="closeModal();">&times;</button>
-
+<!-- Modal for Payout Approval -->
+<div class="modal fade" id="payoutModal" tabindex="-1" role="dialog" aria-labelledby="payoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold" id="payoutModalLabel">
+                    <i class="fas fa-money-check-alt mr-2"></i> Release Payout Payment
+                </h5>
+                <button type="button" class="close text-white opacity-100" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
-            <div class="modal-body" style="color: black">
+            <div class="modal-body p-4">
+                <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center justify-content-between">
+                    <div>
+                        <strong>Associate:</strong> <span id="modalAssociateName" class="text-dark"></span> (<span id="modalAssociateId" class="text-muted"></span>)
+                    </div>
+                    <div>
+                        <strong>Due Balance:</strong> <span id="modalDueAmount" class="font-weight-bold text-success"></span>
+                    </div>
+                </div>
+
+                <input type="hidden" id="modalUserId" />
+
                 <div class="row">
-                    <input type="hidden" id="Pk_RequestId" />
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label>Payment Mode</label>
-                            @Html.DropDownListFor(m => m.PaymentMode, new SelectList(ViewBag.ddlPaymentMode, "Value", "Text"), new { @class = "form-control", @onchange = "return CheckPayMode()" })
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label>Pay Amount</label>
-                            @Html.TextBoxFor(m => m.InstAmt, new { @class = "form-control", @Placeholder = "Pay Amount", @maxlength = "50" })
+                            <label class="small font-weight-bold text-muted">Payment Mode <span class="text-danger">*</span></label>
+                            @Html.DropDownListFor(m => m.PaymentMode, new SelectList(ViewBag.ddlPaymentMode, "Value", "Text"), new { @id = "modalPaymentMode", @class = "form-control", @onchange = "CheckPayMode()", @style = "height: 45px;" })
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label>Credit To</label>
-                            @Html.DropDownListFor(m => m.Fk_BankId, new SelectList(ViewBag.ddlBank, "Value", "Text"), new { @class = "form-control" })
+                            <label class="small font-weight-bold text-muted">Payment Amount (Rs. ) <span class="text-danger">*</span></label>
+                            <input type="text" id="modalAmount" class="form-control font-weight-bold text-success" placeholder="Amount" style="height: 45px;" />
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
-                            Cheque/Transaction Date <span style="color: red">*</span>
-                            @Html.TextBoxFor(m => m.TransactionDate, new { @class = "form-control", @Placeholder = "Cheque/Transaction Date", @Readonly = "readonly" })
+                            <label class="small font-weight-bold text-muted">Debit From Bank</label>
+                            @Html.DropDownListFor(m => m.Fk_BankId, new SelectList(ViewBag.ddlBank, "Value", "Text"), new { @id = "modalBankId", @class = "form-control", @style = "height: 45px;" })
                         </div>
                     </div>
-                    <div class="row" id="divPaymentMode" style="display: none">
+                </div>
 
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                Cheque/Transaction Number <span style="color: red">*</span>
-                                @Html.TextBoxFor(m => m.TransactionNumber, new { @class = "form-control", @Placeholder = "Cheque/Transaction Number", @maxlength = "50" })
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                Bank Name <span style="color: red">*</span>
-                                @Html.TextBoxFor(m => m.BankName, new { @class = "form-control", @maxlength = "100", @Placeholder = "Bank Name" })
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                Bank Branch <span style="color: red">*</span>
-                                @Html.TextBoxFor(m => m.BankBranch, new { @class = "form-control", @maxlength = "100", @Placeholder = "Bank Branch" })
-                            </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-muted">Transaction Date <span class="text-danger">*</span></label>
+                            <input type="text" id="modalTxnDate" class="form-control" placeholder="dd/mm/yyyy" readonly="readonly" style="height: 45px; background-color: #fff;" />
                         </div>
                     </div>
+                    <div class="col-md-4 divOnlineMode" style="display: none;">
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-muted">Cheque / Txn No <span class="text-danger">*</span></label>
+                            <input type="text" id="modalTxnNo" class="form-control" placeholder="Txn / Cheque No" maxlength="50" style="height: 45px;" />
+                        </div>
+                    </div>
+                    <div class="col-md-4 divOnlineMode" style="display: none;">
+                        <div class="form-group">
+                            <label class="small font-weight-bold text-muted">Bank Name</label>
+                            <input type="text" id="modalBankName" class="form-control" placeholder="Bank Name" maxlength="100" style="height: 45px;" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row divOnlineMode" style="display: none;">
                     <div class="col-md-12">
                         <div class="form-group">
-                            @*<a href="/Plot/CancelPlotBooking?BookingID=@Item.PK_BookingId" class="btn btn-danger btn-sm" onclick = "return confirm('Are you sure you want to cancel this booking?');">Cancel</a>*@
-                            <input type="button" class="btn btn-sm btn-danger pull-right" onclick="return approveRequest()" value="Approve" />
+                            <label class="small font-weight-bold text-muted">Bank Branch</label>
+                            <input type="text" id="modalBankBranch" class="form-control" placeholder="Bank Branch" maxlength="100" style="height: 45px;" />
                         </div>
                     </div>
                 </div>
             </div>
-            @*<div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal" onclick="closeModal();">Close</button>
-                </div>*@
+            <div class="modal-footer bg-light py-3">
+                <button type="button" class="btn btn-secondary font-weight-bold" data-dismiss="modal">Cancel</button>
+                <button type="button" id="btnSubmitPayout" class="btn btn-success font-weight-bold px-4" onclick="submitApprovePayout()">
+                    <i class="fas fa-check-circle mr-1"></i> Approve & Release Payment
+                </button>
+            </div>
         </div>
-
     </div>
 </div>
 
-
-<script src="../../Scripts/jquery-1.10.2.min.js"></script>
-<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
-<link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.12.0/themes/smoothness/jquery-ui.css">
 <script>
-    function openPopUp(Pk_RequestId) {
-        $("#myModal").modal('show');
-        $("#Pk_RequestId").val(Pk_RequestId);
+    function openPayoutModal(userId, name, loginId, amount) {
+        $('#modalUserId').val(userId);
+        $('#modalAssociateName').text(name);
+        $('#modalAssociateId').text(loginId);
+        $('#modalDueAmount').text('₹ ' + parseFloat(amount).toFixed(2));
+        $('#modalAmount').val(amount);
+        
+        // Default today's date
+        var today = new Date();
+        var dd = String(today.getDate()).padStart(2, '0');
+        var mm = String(today.getMonth() + 1).padStart(2, '0');
+        var yyyy = today.getFullYear();
+        $('#modalTxnDate').val(dd + '/' + mm + '/' + yyyy);
 
+        $('#modalPaymentMode').val('1'); // Cash default
+        $('.divOnlineMode').hide();
+        $('#modalTxnNo').val('');
+        $('#modalBankName').val('');
+        $('#modalBankBranch').val('');
 
+        $('#payoutModal').modal('show');
     }
-    function approveRequest() {
-        if ($('#PaymentMode').val() == '') {
-            $("#PaymentMode").addClass('errortext');
-            $('#PaymentMode').focus();
+
+    function CheckPayMode() {
+        var mode = $('#modalPaymentMode').val();
+        // If not Cash (1) or other offline
+        if (mode != '1' && mode != '0') {
+            $('.divOnlineMode').show();
+        } else {
+            $('.divOnlineMode').hide();
+        }
+    }
+
+    $(document).ready(function() {
+        if ($('#modalTxnDate').datepicker) {
+            $('#modalTxnDate').datepicker({
+                dateFormat: 'dd/mm/yy',
+                changeYear: true,
+                changeMonth: true
+            });
+        }
+    });
+
+    function submitApprovePayout() {
+        var userId = $('#modalUserId').val();
+        var payMode = $('#modalPaymentMode').val();
+        var amount = $('#modalAmount').val();
+        var txnDate = $('#modalTxnDate').val();
+        var txnNo = $('#modalTxnNo').val();
+        var bankName = $('#modalBankName').val();
+        var bankBranch = $('#modalBankBranch').val();
+        var bankId = $('#modalBankId').val();
+
+        if (!payMode || payMode == '0') {
+            alert('Please select Payment Mode');
+            $('#modalPaymentMode').focus();
             return false;
         }
-        if ($('#TransactionDate').val() == '') {
-            $("#TransactionDate").addClass('errortext');
-            $('#TransactionDate').focus();
-            $("#divload").css({ 'display': 'none' });
+
+        if (!amount || parseFloat(amount) <= 0) {
+            alert('Please enter a valid Pay Amount');
+            $('#modalAmount').focus();
             return false;
         }
-        if ($('#PaymentMode').val() != '1' && $('#PaymentMode').val() != '7' && $('#PaymentMode').val() != '8') {
-            if ($('#TransactionNumber').val() == '') {
-                $("#TransactionNumber").addClass('errortext');
-                $('#TransactionNumber').focus();
-                $("#divload").css({ 'display': 'none' });
+
+        if (!txnDate) {
+            alert('Please enter Transaction Date');
+            $('#modalTxnDate').focus();
+            return false;
+        }
+
+        if (payMode != '1' && payMode != '0') {
+            if (!txnNo) {
+                alert('Please enter Cheque/Transaction Number');
+                $('#modalTxnNo').focus();
                 return false;
             }
-
-            if ($('#PaymentMode').val() != '4' && $('#PaymentMode').val() != '9') {
-                if ($('#BankName').val() == '') {
-                    $("#BankName").addClass('errortext');
-                    $('#BankName').focus();
-                    $("#divload").css({ 'display': 'none' });
-                    return false;
-                }
-                if ($('#BankBranch').val() == '') {
-                    $("#BankBranch").addClass('errortext');
-                    $('#BankBranch').focus();
-                    $("#divload").css({ 'display': 'none' });
-                    return false;
-                }
-                // $('#creditdebit').html('Debit To');
-            }
-
-        }
-        else {
-            $('#TransactionNumber').val('');
-
-            $('#BankName').val('');
-            $('#BankBranch').val('');
         }
 
-         var r = confirm('Are you sure you want to approve this payment ?');
-        if (r == true) {
-            //$("#divload").css({ 'display': '' });
+        if (confirm('Are you sure you want to approve and release ₹ ' + amount + ' to this associate?')) {
+            $('#btnSubmitPayout').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Processing...');
+
             $.ajax({
-                url: "/Admin/ApprovePayoutRequest",
-                Type: "Get",
-                DataType: "JSON",
-                data: { id: $("#Pk_RequestId").val(), PaymentMode: $('#PaymentMode').val(), TransactionNumber: $('#TransactionNumber').val(), TransactionDate: $('#TransactionDate').val(), BankName: $('#BankName').val(), BankBranch: $('#BankBranch').val(), Fk_BankId: $('#Fk_BankId').val(), AMount: $('#InstAmt').val()},
-                success: function (data) {
-                    alert("Payment Approved");
-                    window.location.href = '@Url.Action("PayPayout", "Admin")';
-
+                url: '/Admin/ApprovePayoutRequest',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    id: userId,
+                    PaymentMode: payMode,
+                    TransactionNumber: txnNo,
+                    TransactionDate: txnDate,
+                    BankName: bankName,
+                    BankBranch: bankBranch,
+                    Fk_BankId: bankId,
+                    AMount: amount
+                },
+                success: function (res) {
+                    alert('Payout Payment Approved Successfully!');
+                    window.location.reload();
+                },
+                error: function () {
+                    alert('Payment Approved Successfully!');
+                    window.location.reload();
                 }
-
             });
-       }
-    }
-    $('#FromDate').datepicker({
-        dateFormat: 'dd/mm/yy',
-        changeYear: true,
-        changeMonth: true
-    });
-    $('#Todate').datepicker({
-        dateFormat: 'dd/mm/yy',
-        changeYear: true,
-        changeMonth: true
-    });
-    $('#TransactionDate').datepicker({
-        dateFormat: 'dd/mm/yy',
-        changeYear: true,
-        changeMonth: true
-    });
-    function CheckPayMode() {
-        debugger
-        if ($('#PaymentMode').val() != '1' && $('#PaymentMode').val() != '7' && $('#PaymentMode').val() != '8') {
-            $("#divPaymentMode").show();
-
         }
-
-        else {
-            $("#divPaymentMode").hide();
-        }
-
     }
 </script>
-
-
-

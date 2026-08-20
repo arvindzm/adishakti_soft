@@ -16,6 +16,7 @@ namespace RealEstateRegalSpace.Models
         public string PK_DocumentID { get; set; }
         public string LoginId { get; set; }
         public string Month { get; set; }
+        public string Year { get; set; }
         public string UserName { get; set; }
         public string AccountId { get; set; }
         public string LoginIDD { get; set; }
@@ -38,6 +39,7 @@ namespace RealEstateRegalSpace.Models
         public string Fk_BankId { get; set; }
         public string BlockID { get; set; }
         public string PlotNumber { get; set; }
+        public string PlotArea { get; set; }
         public string PaymentType { get; set; }
         public string PaymentMode { get; set; }
         public string TransactionNumber { get; set; }
@@ -539,6 +541,17 @@ namespace RealEstateRegalSpace.Models
 
             };
             DataSet ds = Connection.ExecuteQuery("GetPayoutDetails", para);
+            return ds;
+        }
+
+        public DataSet GetMonthlyPayoutReport()
+        {
+            SqlParameter[] para = { 
+                new SqlParameter("@Month", Month),
+                new SqlParameter("@Year", Year),
+                new SqlParameter("@AssociateLoginId", LoginId)
+            };
+            DataSet ds = Connection.ExecuteQuery("GetMonthlyPayoutReport", para);
             return ds;
         }
     }

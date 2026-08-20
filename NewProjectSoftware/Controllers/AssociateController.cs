@@ -15,6 +15,10 @@ namespace RealEstateRegalSpace.Controllers
         // GET: Associate
         public ActionResult DashBoard()
         {
+            if (Session["Pk_UserId"] == null)
+            {
+                return RedirectToAction("Login", "Home");
+            }
             Dashboard obj = new Dashboard();
             obj.Fk_UserId = Session["Pk_UserId"].ToString();
             DataSet ds = obj.GetAssociateDashboard();
@@ -387,6 +391,10 @@ namespace RealEstateRegalSpace.Controllers
         [HttpPost]
         public ActionResult BookingList(Plot model)
         {
+            if (Session["LoginId"] == null)
+            {
+                return RedirectToAction("Login", "Home");
+            }
             List<Plot> lst = new List<Plot>();
             model.SiteID = model.SiteID == "0" ? null : model.SiteID;
             model.SectorID = model.SectorID == "0" ? null : model.SectorID;
@@ -420,6 +428,7 @@ namespace RealEstateRegalSpace.Controllers
                         obj.BookingAmount = r["BookingAmt"].ToString();
 
                         obj.BookingNumber = r["BookingNo"].ToString();
+                        obj.PlotArea = r["TotalArea"].ToString();
                         obj.PK_BookingDetailsId = r["PK_BookingDetailsId"].ToString();
                         obj.EncryptKey = Crypto.Encrypt(r["PK_BookingDetailsId"].ToString());
                         lst.Add(obj);
@@ -485,56 +494,18 @@ namespace RealEstateRegalSpace.Controllers
         }
         public ActionResult PayoutReport()
         {
-
+            if (Session["LoginID"] == null)
+            {
+                return RedirectToAction("Login", "Home");
+            }
             Reports payoutDetail = new Reports();
             payoutDetail.LoginId = Session["LoginID"].ToString();
             DataSet ds11 = payoutDetail.GetPayoutReport();
-            if (ds11 != null && ds11.Tables.Count > 0)
-            {
-                if (ds11.Tables[0].Rows.Count > 0)
-                {
-
-                    if (ds11.Tables[0].Rows[0][0].ToString() == "1")
-                    {
-
-                        if (Session["CommissionType"].ToString() == "Direct")
-                        {
-                            ds11 = payoutDetail.GetDircetPayout();
-                        }
-                        else
-                        {
-                            ds11 = payoutDetail.GetPayoutReport();
-                        }
-                        payoutDetail.payoutData = ds11.Tables[0];
-                        return View(payoutDetail);
-                    }
-                    else
-                    {
-                        TempData["PayoutReport"] = ds11.Tables[0].Rows[0]["ErrorMessage"].ToString();
-
-                    }
-
-                }
-            }
-
-            return View();
-
-        }
-        [HttpPost]
-        public ActionResult PayoutReport(Reports payoutDetail)
-        {
-
-            payoutDetail.FromDate = string.IsNullOrEmpty(payoutDetail.FromDate) ? null : Common.ConvertToSystemDate(payoutDetail.FromDate, "dd/MM/yyyy");
-            payoutDetail.Todate = string.IsNullOrEmpty(payoutDetail.Todate) ? null : Common.ConvertToSystemDate(payoutDetail.Todate, "dd/MM/yyyy");
-            payoutDetail.LoginId = Session["LoginID"].ToString();
-            DataSet ds11 = payoutDetail.GetPayoutReport();
-            payoutDetail.payoutData = ds11.Tables[0];
-            if (ds11 != null && ds11.Tables.Count > 0)
+            if (ds11 != null && ds11.Tables.Count > 0 && ds11.Tables[0].Rows.Count > 0)
             {
                 if (ds11.Tables[0].Rows[0][0].ToString() == "1")
                 {
-                    payoutDetail.LoginId = Session["LoginID"].ToString();
-                    if (Session["CommissionType"].ToString() == "Direct")
+                    if (Session["CommissionType"] != null && Session["CommissionType"].ToString() == "Direct")
                     {
                         ds11 = payoutDetail.GetDircetPayout();
                     }
@@ -542,18 +513,57 @@ namespace RealEstateRegalSpace.Controllers
                     {
                         ds11 = payoutDetail.GetPayoutReport();
                     }
-                    payoutDetail.payoutData = ds11.Tables[0];
+                    if (ds11 != null && ds11.Tables.Count > 0)
+                    {
+                        payoutDetail.payoutData = ds11.Tables[0];
+                    }
                     return View(payoutDetail);
                 }
                 else
                 {
                     TempData["PayoutReport"] = ds11.Tables[0].Rows[0]["ErrorMessage"].ToString();
-
                 }
             }
 
-            return View();
+            return View(payoutDetail);
+        }
+        [HttpPost]
+        public ActionResult PayoutReport(Reports payoutDetail)
+        {
+            if (Session["LoginID"] == null)
+            {
+                return RedirectToAction("Login", "Home");
+            }
+            payoutDetail.FromDate = string.IsNullOrEmpty(payoutDetail.FromDate) ? null : Common.ConvertToSystemDate(payoutDetail.FromDate, "dd/MM/yyyy");
+            payoutDetail.Todate = string.IsNullOrEmpty(payoutDetail.Todate) ? null : Common.ConvertToSystemDate(payoutDetail.Todate, "dd/MM/yyyy");
+            payoutDetail.LoginId = Session["LoginID"].ToString();
+            DataSet ds11 = payoutDetail.GetPayoutReport();
+            if (ds11 != null && ds11.Tables.Count > 0 && ds11.Tables[0].Rows.Count > 0)
+            {
+                if (ds11.Tables[0].Rows[0][0].ToString() == "1")
+                {
+                    payoutDetail.LoginId = Session["LoginID"].ToString();
+                    if (Session["CommissionType"] != null && Session["CommissionType"].ToString() == "Direct")
+                    {
+                        ds11 = payoutDetail.GetDircetPayout();
+                    }
+                    else
+                    {
+                        ds11 = payoutDetail.GetPayoutReport();
+                    }
+                    if (ds11 != null && ds11.Tables.Count > 0)
+                    {
+                        payoutDetail.payoutData = ds11.Tables[0];
+                    }
+                    return View(payoutDetail);
+                }
+                else
+                {
+                    TempData["PayoutReport"] = ds11.Tables[0].Rows[0]["ErrorMessage"].ToString();
+                }
+            }
 
+            return View(payoutDetail);
         }
 
         public ActionResult GetPayoutDetails(string LoginId, string Payout)
@@ -574,6 +584,10 @@ namespace RealEstateRegalSpace.Controllers
                     objList.BusinessAMount = dr["BusinessAMount"].ToString();
                     objList.Amount = dr["Amount"].ToString();
                     objList.PlotNumber = dr["PlotNumber"].ToString();
+                    if (ds.Tables[0].Columns.Contains("SqFtArea"))
+                    {
+                        objList.PlotArea = dr["SqFtArea"].ToString();
+                    }
                     lst.Add(objList);
                 }
             }

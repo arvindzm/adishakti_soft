@@ -53,20 +53,7 @@
                 </div>
             </div>
 
-            <div class="row mt-4">
-                <div class="col-sm-12 mb-3">
-                    <label class="font-weight-bold mr-3">Select Measurement Unit: </label>
-                    <div class="custom-control custom-radio custom-control-inline">
-                        <input type="radio" id="unitFt" name="UnitType" class="custom-control-input" value="Ft" checked onchange="toggleUnit()">
-                        <label class="custom-control-label" for="unitFt">Sq/Ft (Feet & Inches)</label>
-                    </div>
-                    <div class="custom-control custom-radio custom-control-inline">
-                        <input type="radio" id="unitMt" name="UnitType" class="custom-control-input" value="Mt" onchange="toggleUnit()">
-                        <label class="custom-control-label" for="unitMt">Sq/Mt (Meters)</label>
-                    </div>
-                    @Html.HiddenFor(m => m.UnitID)
-                </div>
-            </div>
+            @Html.HiddenFor(m => m.UnitID, new { @Value = "1" })
 
             <div class="row mt-2">
                 <div class="col-sm-6">
@@ -133,33 +120,17 @@
 <script>
     $(document).ready(function() {
         // Initialize unit on load
-        if ($('#UnitID').val() == '2') {
-            $('#unitMt').prop('checked', true);
-        } else {
-            $('#unitFt').prop('checked', true);
-        }
+        $('#UnitID').val('1');
         toggleUnit();
     });
 
     function toggleUnit() {
-        var unit = $('input[name="UnitType"]:checked').val();
-        if (unit == "Mt") {
-            // $('.divInches').hide();
-            $('#lblWidthMain').text('Width (Meters)');
-            $('#lblHeightMain').text('Height (Meters)');
-            $('#areaUnitLabel').text('Sq/Mt');
-            $('#UnitID').val('2'); 
-            $('#WidthInch').val('0');
-            $('#HeightInch').val('0');
-        } else {
-            // $('.divInches').show();
-            $('#lblWidthMain').text('Width (Feet)');
-            $('#lblHeightMain').text('Height (Feet)');
-            $('#areaUnitLabel').text('Sq/Ft');
-            $('#UnitID').val('1'); 
-            $('#WidthInch').val('0');
-            $('#HeightInch').val('0');
-        }
+        $('#lblWidthMain').text('Width (Feet)');
+        $('#lblHeightMain').text('Height (Feet)');
+        $('#areaUnitLabel').text('Sq/Ft');
+        $('#UnitID').val('1'); 
+        $('#WidthInch').val('0');
+        $('#HeightInch').val('0');
         calculatePlotArea();
     }
 

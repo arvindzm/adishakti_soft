@@ -1,208 +1,181 @@
-@model RealEstateRegalSpace.Models.Reports
+﻿@model RealEstateRegalSpace.Models.Reports
 
 @{
     ViewBag.Title = "DueInstallmentReport";
     Layout = "~/Views/Shared/CustomerLayout.cshtml";
 }
 
-
-
 @using (Html.BeginForm("DueInstallmentReport", "Customer", FormMethod.Post, new { @id = "form1", enctype = "multipart/form-data" }))
 {
-    <div class="wrapper">
-        <div class="container-fluid">
-            <!-- Page-Title -->
-            <div class="page-title-box">
-                <div class="row align-items-center">
-                    <div class="col-sm-6">
-                        <h4 class="page-title">Due Installment Report</h4>
-                    </div>
-                    
-                </div>
-                <!-- end row -->
+    <div class="container-fluid p-4">
+        <!-- Page-Title -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h4 class="text-dark font-weight-bold">Due Installment Report</h4>
             </div>
-            <div class="row">
+        </div>
 
-                <div class="col-md-3">
-                    <div class="form-group">
-                        Select Site
-                        @Html.DropDownListFor(m => m.SiteID, new SelectList(ViewBag.ddlSite, "Value", "Text"), new { @class = "form-control", @onchange = "return onSiteChange();" })
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        Select Sector
-                        @Html.DropDownListFor(m => m.SectorID, new SelectList(ViewBag.ddlSector, "Value", "Text"), new { @class = "form-control", @onchange = "return onSectorChange();" })
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        Select Block
-                        @Html.DropDownListFor(m => m.BlockID, new SelectList(ViewBag.ddlBlock, "Value", "Text"), new { @class = "form-control" })
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        Plot Number
-                        @Html.TextBoxFor(m => m.PlotNumber, new { @class = "form-control", @Placeholder = "PlotNumber" })
-                    </div>
-                </div>
-
+        <div class="wizard-card animate-up mb-4">
+            <div class="card-header-premium" style="background: linear-gradient(135deg, #30419b 0%, #1e285d 100%); color: white; padding: 15px 20px; border-bottom: none;">
+                <h5 class="mb-0 font-weight-bold"><i class="fas fa-search mr-2"></i> Search Criteria</h5>
             </div>
-            <div class="row gutters">
+            <div class="p-4">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Select Site</label>
+                        @Html.DropDownListFor(m => m.SiteID, new SelectList(ViewBag.ddlSite, "Value", "Text"), new { @class = "form-control", @onchange = "return onSiteChange();", @style = "height: 45px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Select Sector</label>
+                        @Html.DropDownListFor(m => m.SectorID, new SelectList(ViewBag.ddlSector, "Value", "Text"), new { @class = "form-control", @onchange = "return onSectorChange();", @style = "height: 45px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Select Block</label>
+                        @Html.DropDownListFor(m => m.BlockID, new SelectList(ViewBag.ddlBlock, "Value", "Text"), new { @class = "form-control", @style = "height: 45px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Plot Number</label>
+                        @Html.TextBoxFor(m => m.PlotNumber, new { @class = "form-control", @Placeholder = "Enter Plot Number", @style = "height: 45px;" })
+                    </div>
+                </div>
 
-                <div class="col-md-3">
-                    <div class="form-group">
-                        Associate Id
-                        @Html.TextBoxFor(m => m.SponsorId, new { @class = "form-control", @Placeholder = "Associate Id" })
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Associate ID</label>
+                        @Html.TextBoxFor(m => m.SponsorId, new { @class = "form-control", @Placeholder = "Associate ID", @style = "height: 45px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Customer ID</label>
+                        @Html.TextBoxFor(m => m.LoginId, new { @class = "form-control", @Placeholder = "Customer ID", @style = "height: 45px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">Booking No.</label>
+                        @Html.TextBoxFor(m => m.BookingNumber, new { @class = "form-control", @Placeholder = "Booking No.", @style = "height: 45px;" })
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">From Date</label>
+                        @Html.TextBoxFor(m => m.FromDate, new { @class = "form-control", @Placeholder = "DD/MM/YYYY", @style = "height: 45px;" })
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        Customer Id
-                        @Html.TextBoxFor(m => m.LoginId, new { @class = "form-control", @Placeholder = "Customer Id" })
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold text-dark">To Date</label>
+                        @Html.TextBoxFor(m => m.Todate, new { @class = "form-control", @Placeholder = "DD/MM/YYYY", @style = "height: 45px;" })
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        Booking No
-                        @Html.TextBoxFor(m => m.BookingNumber, new { @class = "form-control", @Placeholder = "Booking No" })
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        From Date
-                        @Html.TextBoxFor(m => m.FromDate, new { @class = "form-control", @Placeholder = "From Date" })
+                    <div class="col-md-3 mb-3 d-flex align-items-end">
+                        <button type="submit" id="btnSearch" name="Search" class="btn btn-success font-weight-bold shadow-sm" style="height: 45px; padding: 0 30px;"><i class="fas fa-search mr-2"></i> Search</button>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="row gutters">
-
-
-                <div class="col-md-3">
-                    <div class="form-group">
-                        To Date
-                        @Html.TextBoxFor(m => m.Todate, new { @class = "form-control", @Placeholder = "To Date" })
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <br />
-                        <input class="btn btn-success" type="submit" value="Search" id="btnSearch" name="Search" />
-                    </div>
-                </div>
-
+        <div class="wizard-card animate-up mb-4">
+            <div class="card-header-premium" style="background: linear-gradient(135deg, #02c58d 0%, #01996d 100%); color: white; padding: 15px 20px; border-bottom: none;">
+                <h5 class="mb-0 font-weight-bold"><i class="fas fa-list mr-2"></i> Report Details</h5>
             </div>
-            <div class="row gutters table-responsive">
-                <table id="example23" class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Sr No.</th>
-                            <th>Customer Info</th>
-                            <th>Associate Info</th>
-
-                            <th>Plot Info</th>
-
-                            <th>BookingNo</th>
-                            <th>BookingAmt</th>
-                            <th>TotalPaidAmount</th>
-                            <th>PaymentPlan</th>
-                            <th>Total EMI</th>
-                            <th>DueAmount</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null)
-                        {
-                            if (Model.lstDetails != null)
+            <div class="p-0">
+                <div class="table-responsive">
+                    <table id="example23" class="table table-hover table-striped mb-0">
+                        <thead class="bg-light text-dark">
+                            <tr>
+                                <th class="font-weight-bold">Sr No.</th>
+                                <th class="font-weight-bold">Customer Info</th>
+                                <th class="font-weight-bold">Associate Info</th>
+                                <th class="font-weight-bold">Plot Info</th>
+                                <th class="font-weight-bold">Booking No</th>
+                                <th class="font-weight-bold">Booking Amt</th>
+                                <th class="font-weight-bold">Paid Amt</th>
+                                <th class="font-weight-bold">Plan</th>
+                                <th class="font-weight-bold">Total EMI</th>
+                                <th class="font-weight-bold text-danger">Due Amt</th>
+                                <th class="font-weight-bold">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.lstDetails != null && Model.lstDetails.Rows.Count > 0)
                             {
-                                if (Model.lstDetails.Rows.Count > 0)
+                                int j = 1;
+                                for (int i = 0; i < Model.lstDetails.Rows.Count; i++)
                                 {
-                                    int j = 1;
-                                    for (int i = 0; i <= Model.lstDetails.Rows.Count - 1; i++)
-                                    {
-                                        <tr>
-                                            <td>
-                                                @j
-                                            </td>
-                                            <td>
-                                                <b>@Model.lstDetails.Rows[i]["CustomerId"].ToString()</b>
-                                                <br />
-                                                @Model.lstDetails.Rows[i]["CustomerName"].ToString()
-                                                <br />
-                                                @Model.lstDetails.Rows[i]["CustomerMobile"].ToString()
-                                            </td>
-
-                                            <td>
-                                                <b>@Model.lstDetails.Rows[i]["AssociateId"].ToString()</b>
-                                                <br />
-                                                @Model.lstDetails.Rows[i]["AssociateName"].ToString()
-                                                <br />
-                                                @Model.lstDetails.Rows[i]["AssociateMobile"].ToString()
-                                            </td>
-                                            <td>
-                                                @Model.lstDetails.Rows[i]["SiteName"].ToString()/@Model.lstDetails.Rows[i]["SectorName"].ToString()/@Model.lstDetails.Rows[i]["BlockName"].ToString()/@Model.lstDetails.Rows[i]["PlotNumber"].ToString()
-                                            </td>
-
-
-                                            <td>@Model.lstDetails.Rows[i]["BookingNo"].ToString()</td>
-                                            <td>@Model.lstDetails.Rows[i]["BookingAmt"].ToString()</td>
-                                            <td>
-                                                @Model.lstDetails.Rows[i]["TotalPaidAmount"].ToString()<br />
-
-                                            </td>
-                                            <td>@Model.lstDetails.Rows[i]["PaymentPlan"].ToString()</td>
-                                            <td>@Model.lstDetails.Rows[i]["noOfEMI"].ToString()</td>
-                                            <td>@Model.lstDetails.Rows[i]["DueAmount"].ToString()</td>
-                                            <td>
-                                                <a class="btn btn-info btn-sm" onclick="return openPopUp('@Model.lstDetails.Rows[i]["BookingNo"].ToString()');">View Details</a>
-                                            </td>
-                                        </tr>
-                                        j++;
-                                    }
-
+                                    <tr>
+                                        <td>@j</td>
+                                        <td>
+                                            <span class="font-weight-bold text-dark">@Model.lstDetails.Rows[i]["CustomerId"].ToString()</span><br />
+                                            <small class="text-muted">@Model.lstDetails.Rows[i]["CustomerName"].ToString()</small><br />
+                                            <small class="text-muted"><i class="fas fa-phone mr-1"></i>@Model.lstDetails.Rows[i]["CustomerMobile"].ToString()</small>
+                                        </td>
+                                        <td>
+                                            <span class="font-weight-bold text-dark">@Model.lstDetails.Rows[i]["AssociateId"].ToString()</span><br />
+                                            <small class="text-muted">@Model.lstDetails.Rows[i]["AssociateName"].ToString()</small><br />
+                                            <small class="text-muted"><i class="fas fa-phone mr-1"></i>@Model.lstDetails.Rows[i]["AssociateMobile"].ToString()</small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                @Model.lstDetails.Rows[i]["SiteName"].ToString() / 
+                                                @Model.lstDetails.Rows[i]["SectorName"].ToString() / 
+                                                @Model.lstDetails.Rows[i]["BlockName"].ToString()
+                                            </small><br />
+                                            <span class="font-weight-bold text-dark">Plot: @Model.lstDetails.Rows[i]["PlotNumber"].ToString()</span>
+                                        </td>
+                                        <td><span class="font-weight-bold">@Model.lstDetails.Rows[i]["BookingNo"].ToString()</span></td>
+                                        <td>Rs. @Model.lstDetails.Rows[i]["BookingAmt"].ToString()</td>
+                                        <td class="text-success font-weight-bold">Rs. @Model.lstDetails.Rows[i]["TotalPaidAmount"].ToString()</td>
+                                        <td>@Model.lstDetails.Rows[i]["PaymentPlan"].ToString()</td>
+                                        <td>@Model.lstDetails.Rows[i]["noOfEMI"].ToString()</td>
+                                        <td class="text-danger font-weight-bold">Rs. @Model.lstDetails.Rows[i]["DueAmount"].ToString()</td>
+                                        <td>
+                                            <a class="btn btn-sm btn-info font-weight-bold text-white shadow-sm" style="border-radius: 6px;" onclick="return openPopUp('@Model.lstDetails.Rows[i]["BookingNo"].ToString()');">
+                                                <i class="fas fa-eye mr-1"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    j++;
                                 }
                             }
-                        }
-                    </tbody>
-                </table>
+                            else
+                            {
+                                <tr>
+                                    <td colspan="11" class="text-center py-4 text-muted">No records found</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- Modal -->
     <div class="modal fade" id="myModal" role="dialog" style="display: none">
-        <div class="modal-dialog">
-
+        <div class="modal-dialog modal-lg modal-dialog-centered">
             <!-- Modal content-->
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" onclick="closeModal();">&times;</button>
-
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #30419b 0%, #1e285d 100%);">
+                    <h5 class="modal-title font-weight-bold"><i class="fas fa-info-circle mr-2"></i> Installment Details</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" onclick="closeModal();">&times;</button>
                 </div>
-                <div class="modal-body" style="color: black">
-                    <div class="row">
-                        <table id="tblData" width="100%" class="table table-striped table-bordered table-hover" id="dataTables-example">
-                            <thead>
+                <div class="modal-body p-0">
+                    <div class="table-responsive">
+                        <table id="tblData" class="table table-hover table-striped mb-0">
+                            <thead class="bg-light text-dark">
                                 <tr>
-
-                                    <th>Installment No.</th>
-                                    <th>Installment Date</th>
-                                    <th>Installment Amount</th>
-
+                                    <th class="font-weight-bold">Installment No.</th>
+                                    <th class="font-weight-bold">Installment Date</th>
+                                    <th class="font-weight-bold">Installment Amount</th>
                                 </tr>
                             </thead>
+                            <tbody>
+                                <!-- Data appended via Ajax -->
+                            </tbody>
                         </table>
                     </div>
                 </div>
-                @*<div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="closeModal();">Close</button>
-                    </div>*@
             </div>
-
         </div>
     </div>
 }
+
 <script src="~/Scripts/jquery-1.10.2.min.js"></script>
 <script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
 <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.12.0/themes/smoothness/jquery-ui.css">
@@ -212,7 +185,6 @@
         $("#myModal").modal('show');
         $("#divload").css({ 'display': '' });
 
-
         $.ajax({
             url: '/Customer/GetDueDetails', type: 'post', dataType: 'json',
             data: { 'BookingNo': BookingNo },
@@ -221,22 +193,14 @@
                 $('#tblData').find("tr:not(:first)").remove();
                 if (data.length > 0) {
                     for (var i = 0; i < data.length; i++) {
-
-                        $("#tblData").append('<tr><td id="InstallmentNo' + i + ' " >' + data[i].InstallmentNo +
-                            '</td><td id="InstallmentDate' + i + ' " >' + data[i].InstallmentDate +
-                            '</td><td id="InstallmentAmount' + i + ' " >' + data[i].InstAmt +
+                        $("#tblData tbody").append('<tr><td class="font-weight-bold">' + data[i].InstallmentNo +
+                            '</td><td><i class="fas fa-calendar-alt mr-2 text-muted"></i>' + data[i].InstallmentDate +
+                            '</td><td class="text-dark font-weight-bold">Rs. ' + data[i].InstAmt +
                             '</td></tr>')
                     }
                 }
-
-
             }
-
         });
-
-
-
-
     }
 
     $('#FromDate').datepicker({
@@ -249,62 +213,47 @@
         changeYear: true,
         changeMonth: true
     });
+
     function onSiteChange() {
         $("#divload").css({ 'display': '' });
         var value = $('#SiteID').val();
-        var values = $('#SectorID').val();
-        var tr = [];
         $.ajax({
             url: "/Customer/GetSiteDetails",
-            Type: "Get",
-            DataType: "JSON",
+            type: "Get",
+            dataType: "JSON",
             data: { SiteID: value },
             success: function (data) {
                 $("#divload").css({ 'display': 'none' });
-                var j = 1;
                 if (data.Result == "yes") {
-
-                    $("#SectorID").html(""); // clear before appending new list
                     $("#SectorID").empty();
-                    $("#SectorID").append(
-                        $('<option></option>').val(0).html('Select Sector'));
+                    $("#SectorID").append($('<option></option>').val(0).html('Select Sector'));
                     $.each(data.ddlSector, function (index, Sectorcount) {
-                        $("#SectorID").append(
-                            $('<option></option>').val(Sectorcount.Value).html(Sectorcount.Text));
-
+                        $("#SectorID").append($('<option></option>').val(Sectorcount.Value).html(Sectorcount.Text));
                     });
-                }
-                else {
+                } else {
                     $("#SectorID").empty();
-
                 }
             }
-
         });
-
     }
 
     function onSectorChange() {
-
         $("#divload").css({ 'display': '' });
         var siteID = $('#SiteID').val();
         var sectorID = $('#SectorID').val();
         $.ajax({
-            url: '/Customer/GetBlockList', type: 'post', dataType: 'json',
+            url: '/Customer/GetBlockList', 
+            type: 'post', 
+            dataType: 'json',
             data: { 'SiteID': siteID, 'sectorID': sectorID },
             success: function (data) {
                 $("#divload").css({ 'display': 'none' });
-                $("#BlockID").html(""); // clear before appending new list
                 $("#BlockID").empty();
-                $("#BlockID").append(
-                    $('<option></option>').val(0).html('Select Block'));
+                $("#BlockID").append($('<option></option>').val(0).html('Select Block'));
                 $.each(data.lstBlock, function (index, BlockCount) {
-                    $("#BlockID").append(
-                        $('<option></option>').val(BlockCount.Value).html(BlockCount.Text));
+                    $("#BlockID").append($('<option></option>').val(BlockCount.Value).html(BlockCount.Text));
                 });
-
             }
-
         });
     }
 </script>

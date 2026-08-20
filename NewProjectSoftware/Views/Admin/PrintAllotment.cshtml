@@ -1,4 +1,4 @@
-@model RealEstateRegalSpace.Models.Plot
+﻿@model RealEstateRegalSpace.Models.Plot
 
 @{
     Layout = null;
@@ -9,13 +9,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Official Payment Receipt - CRYSTAL STAR INFRA DEVELOPERS</title>
+    <title>Official Payment Receipt - ANANTJIT INFRAWORLD</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/all.min.css">
     
     <style>
         :root {
-            --primary: #b7865d;
+            --primary: #be0219;
             --dark: #000000;
             --border: #1a1a1a;
             --light-bg: #f9f9f9;
@@ -51,7 +51,7 @@
         }
 
         .btn-print {
-             background: #b7865d;
+             background: #be0219;
             color: white;
             border: none;
             padding: 12px 35px;
@@ -108,7 +108,7 @@
 
         .company-header h1 {
             margin: 0;
-              color: #b7865d;
+              color: #be0219;
             text-transform: uppercase;
             font-weight: 800;
            
@@ -133,11 +133,12 @@
         }
 
         .receipt-title-box {
-             background: #f5d9ad;
+             background: #ffe3e3;
     color: #000000;
     text-align: center;
     padding: 12px;
     margin-bottom: 25px;
+    border: 1px solid #ffccd5;
         }
 
         .receipt-title-box h2 {
@@ -184,7 +185,6 @@
             font-size: 12px;
             text-transform: uppercase;
             border: 1px solid var(--border);
-            width: 30%;
         }
 
         .section-table td {
@@ -192,7 +192,6 @@
     font-size: 13px;
     border: 1px solid var(--border);
     font-weight: 700;
-    font-weight: 400;
         }
 
         .section-header {
@@ -359,19 +358,13 @@
                         <img src="/files/assets/images/logo-black.png" alt="Company Logo">
                     </td>
                     <td class="company-header">
-                        <h1>CRYSTAL STAR INFRA DEVELOPERS</h1>
-                        <p><strong>Corporate Office:</strong> 132, 1st Floor, Sector-J/6, Sushant Golf City, Lucknow, UP-226030</p>
-                        <p><strong>Contact:</strong> +91-8175928000 | <strong>Email:</strong> info@crystalstarinfradevelopers.com</p>
-                        <p><strong>Website:</strong> www.crystalstarinfradevelopers.com</p>
+                        <h1>ANANTJIT INFRAWORLD</h1>
+                        <p><strong>Corporate Office:</strong> N.D.S Tower, Below State Bank of India Rajendra Nagar, Gorakhpur (Uttar Pradesh)</p>
+                        <p><strong>Contact:</strong> +91 7239016666, +91 9129934344, +91 7239036666 | <strong>Email:</strong> anantjitinfraworld@gmail.com</p>
+                        <p><strong>Website:</strong> www.anantjitinfra.com</p>
                     </td>
                 </tr>
             </table>
-
-            <div class="header-bottom">
-                <span><strong>PAN NO:</strong> XXXXXX000X</span>
-                <span><strong>GST NO:</strong> 09XXXXX0000X1ZX</span>
-                <span><strong>CIN:</strong> U70109UP2024PTCXXXXXX</span>
-            </div>
 
             <div class="receipt-title-box">
                 <h2>OFFICIAL RECEIPT</h2>
@@ -379,27 +372,24 @@
 
             <table class="top-info">
                 <tr>
-                    <td width="30%"><span class="label-text">RECEIPT NO:</span> <span class="value-text">@ViewBag.ReceiptNo</span></td>
-                    <td width="40%" align="center"><span class="label-text">CUSTOMER ID:</span> <span class="value-text">@ViewBag.CustomerID</span></td>
-                    <td width="30%" align="right"><span class="label-text">DATE:</span> <span class="value-text">@ViewBag.DepositeDate</span></td>
+                    <td width="25%"><span class="label-text">RECEIPT NO:</span> <span class="value-text">@ViewBag.ReceiptNo</span></td>
+                    <td width="25%" align="center"><span class="label-text">BOOKING NO:</span> <span class="value-text">@ViewBag.BookingNo</span></td>
+                    <td width="25%" align="center"><span class="label-text">CUSTOMER ID:</span> <span class="value-text">@ViewBag.CustomerID</span></td>
+                    <td width="25%" align="right"><span class="label-text">DATE:</span> <span class="value-text">@ViewBag.DepositeDate</span></td>
                 </tr>
             </table>
 
             <div class="section-header">Customer Details</div>
             <table class="section-table">
                 <tr>
-                    <th>Customer Name</th>
-                    <td>@ViewBag.CustomerName</td>
-                </tr>
-                <tr>
-                    <th>S/O, D/O, W/O</th>
-                    <td>@ViewBag.FathersName (@ViewBag.Relation)</td>
+                    <th width="20%">Customer Name</th>
+                    <td width="30%">@ViewBag.CustomerName</td>
+                    <th width="20%">S/O, D/O, W/O</th>
+                    <td width="30%">@ViewBag.FathersName (@ViewBag.Relation)</td>
                 </tr>
                 <tr>
                     <th>Contact Number</th>
                     <td>@ViewBag.CustomerContact</td>
-                </tr>
-                <tr>
                     <th>Residential Address</th>
                     <td>@ViewBag.Address, @ViewBag.City, @ViewBag.State - @ViewBag.Pincode</td>
                 </tr>
@@ -408,22 +398,20 @@
             <div class="section-header">Property Information</div>
             <table class="section-table">
                 <tr>
-                    <th>Project Name</th>
-                    <td>@ViewBag.ProjectName</td>
-                </tr>
-                <tr>
-                    <th>Sector / Block</th>
-                    <td>@ViewBag.SectorName / @ViewBag.BlockName</td>
+                    <th width="20%">Project Name</th>
+                    <td width="30%">@ViewBag.ProjectName</td>
+                    <th width="20%">Sector / Block</th>
+                    <td width="30%">@ViewBag.SectorName / @ViewBag.BlockName</td>
                 </tr>
                 <tr>
                     <th>Unit / Plot No.</th>
                     <td>@ViewBag.PlotNumber</td>
+                    <th>Area (Sq. Ft.)</th>
+                    <td>@(ViewBag.PlotArea != null ? ViewBag.PlotArea.ToString().Replace("Sq/Ft", "").Replace("Sqft", "").Replace("Sq. Ft.", "").Trim() : "") Sq. Ft.</td>
                 </tr>
                 <tr>
-                    <th width="30%">Area (Sq. Ft.)</th>
-                    <td width="20%">@ViewBag.PlotArea Sq. Ft.</td>
-                    <th width="30%">Rate (Per Sq. Ft.)</th>
-                    <td width="20%">&#8377; @ViewBag.Rate</td>
+                    <th>Rate (Per Sq. Ft.)</th>
+                    <td colspan="3">Rs. @ViewBag.Rate</td>
                 </tr>
             </table>
 
@@ -431,7 +419,7 @@
             <table class="payment-table">
                 <tr>
                     <th>Description</th>
-                    <th style="text-align: right;">Amount (&#8377;)</th>
+                    <th style="text-align: right;">Amount (Rs. )</th>
                 </tr>
                 <tr>
                     <td>Total Property Value (Base + PLC + Others)</td>
@@ -478,7 +466,7 @@
                     <div class="sign-line">Customer's Signature</div>
                 </div>
                 <div class="sign-area">
-                    <p style="margin-bottom: 20px; font-weight: 800; font-size: 13px; color: #b7865d;">For CRYSTAL STAR INFRA DEVELOPERS</p>
+                    <p style="margin-bottom: 20px; font-weight: 800; font-size: 13px; color: #be0219;">For ANANTJIT INFRAWORLD</p>
                     <div class="sign-line">Authorised Signatory</div>
                 </div>
             </div>

@@ -32,6 +32,7 @@ namespace RealEstateRegalSpace.Models
         public string PlotID { get; set; }
         public string PlotNumber { get; set; }
         public string PlotStatus { get; set; }
+        public string Status { get; set; }
         public string PlotRate { get; set; }
         public string PlotAmount { get; set; }
         public string PlotPrefix { get; set; }
@@ -263,7 +264,8 @@ new SqlParameter("@SiteRate", Rate),
                 new SqlParameter("@PlotPostfix",PlotPostfix),
                                 new SqlParameter("@BookingPercent",BookingPercent),
                                 new SqlParameter("@AllottmentPercent",AllottmentPercent),
-                                new SqlParameter("@AddedBy",AddedBy)
+                                new SqlParameter("@AddedBy",AddedBy),
+                                new SqlParameter("@Status", string.IsNullOrEmpty(Status) ? "A" : Status)
 
 
                             };
@@ -323,7 +325,8 @@ new SqlParameter("@SiteRate", Rate),
                                    new SqlParameter("@PlotArea",PlotArea),
                                 new SqlParameter("@BookingPercent",BookingPercent),
                                 new SqlParameter("@AllottmentPercent",AllottmentPercent),
-                                new SqlParameter("@AddedBy",AddedBy)
+                                new SqlParameter("@AddedBy",AddedBy),
+                                new SqlParameter("@Status", string.IsNullOrEmpty(Status) ? "A" : Status)
                             };
             DataSet ds = Connection.ExecuteQuery("UpdatePlot", para);
             return ds;

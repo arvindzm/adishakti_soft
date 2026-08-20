@@ -1,0 +1,203 @@
+@model RealEstateRegalSpace.Models.Reports
+
+@{
+    ViewBag.Title = "Monthly Payout Report";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<style>
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+        #printArea, #printArea * {
+            visibility: visible;
+        }
+        #printArea {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+        .no-print-zone, #side-menu, .topbar, .footer, .page-title-box, .wizard-card:first-of-type, .left-sidenav {
+            display: none !important;
+        }
+    }
+</style>
+
+@using (Html.BeginForm("MonthlyPayoutReport", "Admin", FormMethod.Post, new { @id = "form1" }))
+{
+    <div class="container-fluid">
+        <!-- Page Title -->
+        <div class="page-title-box no-print-zone">
+            <div class="row align-items-center">
+                <div class="col-sm-6">
+                    <h4 class="page-title">Monthly Payout Report</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="wizard-card animate-up mb-4 no-print-zone">
+            <div class="card-header-premium">
+                <i class="fas fa-filter mr-2"></i> Filter Monthly Payouts
+            </div>
+            <div class="p-4">
+                <div class="row align-items-end">
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-muted"><i class="fas fa-user-tie mr-1"></i> Associate ID</label>
+                            @Html.TextBoxFor(m => m.LoginId, new { @class = "form-control", @placeholder = "Enter Associate ID", @style = "height: 48px;" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-muted"><i class="far fa-calendar-alt mr-1"></i> Select Month</label>
+                            @Html.DropDownListFor(m => m.Month, new SelectList(ViewBag.ddlMonth, "Value", "Text"), new { @class = "form-control", @style = "height: 48px;" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <div class="form-group mb-0">
+                            <label class="small font-weight-bold text-muted"><i class="fas fa-calendar-check mr-1"></i> Select Year</label>
+                            @Html.DropDownListFor(m => m.Year, new SelectList(ViewBag.ddlYear, "Value", "Text"), new { @class = "form-control", @style = "height: 48px;" })
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" id="btnSearch" class="btn btn-primary btn-block shadow-sm font-weight-bold" name="Search" style="height: 48px;">
+                            <i class="fas fa-search mr-2"></i> Fetch Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons for Export/Print -->
+        @if (Model != null && Model.lstDetails != null && Model.lstDetails.Rows.Count > 0)
+        {
+            <div class="mb-3 text-right no-print-zone">
+                <button type="button" onclick="exportToExcel();" class="btn btn-success shadow-sm font-weight-bold mr-2">
+                    <i class="fas fa-file-excel mr-2"></i> Export to Excel
+                </button>
+                <button type="button" onclick="window.print();" class="btn btn-info shadow-sm font-weight-bold">
+                    <i class="fas fa-print mr-2"></i> Print Report
+                </button>
+            </div>
+        }
+
+        <!-- Results Section -->
+        <div id="printArea" class="wizard-card animate-up">
+            <div class="card-header-premium no-print-zone">
+                <i class="fas fa-list-ul mr-2"></i> Monthly Payout Breakdown
+            </div>
+            <div class="p-0">
+                <div class="table-responsive">
+                    <table id="monthlyPayoutTable" class="table table-hover mb-0 custom-table text-nowrap">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="text-center">Sr No</th>
+                                <th>Associate Info</th>
+                                <th>Customer Info</th>
+                                <th>Project & Plot</th>
+                                <th class="text-center">Payment Date / Month</th>
+                                <th class="text-right">Paid Amt</th>
+                                <th class="text-center">Comm Type</th>
+                                <th class="text-right">Gross Comm</th>
+                                <th class="text-right text-danger">Admin Chg (-2%)</th>
+                                <th class="text-right text-danger">TDS (-2%)</th>
+                                <th class="text-right font-weight-bold text-success">Net Comm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.lstDetails != null && Model.lstDetails.Rows.Count > 0)
+                            {
+                                double totalPaid = 0, totalGross = 0, totalAdmin = 0, totalTDS = 0, totalNet = 0;
+
+                                for (int i = 0; i < Model.lstDetails.Rows.Count; i++)
+                                {
+                                    var r = Model.lstDetails.Rows[i];
+                                    double paidAmt = Convert.ToDouble(r["PaidAmt"]);
+                                    double grossComm = Convert.ToDouble(r["GrossComm"]);
+                                    double adminChg = Convert.ToDouble(r["AdminChg"]);
+                                    double tds = Convert.ToDouble(r["TDS"]);
+                                    double commAmt = Convert.ToDouble(r["CommAmt"]);
+
+                                    totalPaid += paidAmt;
+                                    totalGross += grossComm;
+                                    totalAdmin += adminChg;
+                                    totalTDS += tds;
+                                    totalNet += commAmt;
+
+                                    string pDate = r.Table.Columns.Contains("PaymentDate") && r["PaymentDate"] != DBNull.Value ? r["PaymentDate"].ToString() : "";
+                                    string pMonthYear = r.Table.Columns.Contains("PayoutMonthYear") && r["PayoutMonthYear"] != DBNull.Value ? r["PayoutMonthYear"].ToString() : "";
+                                    string commPerc = r.Table.Columns.Contains("CommPercentage") && r["CommPercentage"] != DBNull.Value ? r["CommPercentage"].ToString() + "%" : "";
+                                    string incomeType = r.Table.Columns.Contains("IncomeType") && r["IncomeType"] != DBNull.Value ? r["IncomeType"].ToString() : "Commission";
+
+                                    <tr>
+                                        <td class="text-center text-muted">@(i + 1)</td>
+                                        <td>
+                                            <div class="font-weight-bold text-dark">@r["AssociateName"].ToString()</div>
+                                            <span class="badge badge-soft-primary">ID: @r["AssociateLoginId"].ToString()</span>
+                                        </td>
+                                        <td>
+                                            <div class="font-weight-bold text-dark">@r["CustomerName"].ToString()</div>
+                                            <span class="badge badge-soft-info">ID: @r["CustomerLoginId"].ToString()</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-light border font-weight-bold">@r["ProjectPlotNo"].ToString()</span>
+                                        </td>
+                                        <td class="text-center small">
+                                            <div class="font-weight-bold text-dark">@pDate</div>
+                                            <div class="badge badge-soft-warning">@pMonthYear</div>
+                                        </td>
+                                        <td class="text-right font-weight-bold text-dark">Rs. @paidAmt.ToString("0.00")</td>
+                                        <td class="text-center">
+                                            <span class="badge badge-soft-success font-weight-bold">@incomeType (@commPerc)</span>
+                                        </td>
+                                        <td class="text-right font-weight-bold">Rs. @grossComm.ToString("0.00")</td>
+                                        <td class="text-right text-danger">Rs. @adminChg.ToString("0.00")</td>
+                                        <td class="text-right text-danger">Rs. @tds.ToString("0.00")</td>
+                                        <td class="text-right font-weight-bold text-success h6 mb-0">
+                                            Rs. @commAmt.ToString("0.00")
+                                        </td>
+                                    </tr>
+                                }
+                                <tr class="bg-light font-weight-bold text-dark" style="border-top: 2px solid #ddd;">
+                                    <td colspan="5" class="text-right uppercase">Total:</td>
+                                    <td class="text-right">Rs. @totalPaid.ToString("0.00")</td>
+                                    <td></td>
+                                    <td class="text-right">Rs. @totalGross.ToString("0.00")</td>
+                                    <td class="text-right text-danger">Rs. @totalAdmin.ToString("0.00")</td>
+                                    <td class="text-right text-danger">Rs. @totalTDS.ToString("0.00")</td>
+                                    <td class="text-right text-success h6 mb-0">Rs. @totalNet.ToString("0.00")</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="11" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="fas fa-receipt fa-3x mb-3 d-block opacity-50"></i>
+                                            No monthly payout records found for the selected Associate / Month / Year criteria.
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    function exportToExcel() {
+        var table = document.getElementById("monthlyPayoutTable");
+        var html = table.outerHTML;
+        var url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+        var link = document.createElement('a');
+        link.download = 'Monthly_Payout_Report.xls';
+        link.href = url;
+        link.click();
+    }
+</script>

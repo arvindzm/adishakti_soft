@@ -5,6 +5,36 @@
     Layout = "~/Views/Shared/Layout.cshtml";
 }
 
+<style>
+    @@media print {
+        body {
+            background: #fff !important;
+            color: #000 !important;
+        }
+        .sidebar, .topbar, .navbar, .page-title-box button, .page-title-box a, #btnSearch, .btn, .no-print, form .row:first-child {
+            display: none !important;
+        }
+        #payoutModalCustom {
+            position: static !important;
+            display: block !important;
+            background: none !important;
+        }
+        #payoutModalCustom > div {
+            box-shadow: none !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .table-responsive {
+            overflow: visible !important;
+        }
+        table {
+            font-size: 12px !important;
+            width: 100% !important;
+        }
+    }
+</style>
+
 @using (Html.BeginForm("PayoutReport", "Associate", FormMethod.Post, new { @id = "form1", enctype = "multipart/form-data" }))
 {
     <div class="wrapper">
@@ -17,7 +47,14 @@
                         <div class="col-sm-6">
                             <h4 class="page-title">Payout Report</h4>
                         </div>
-                       
+                        <div class="col-sm-6 text-right no-print">
+                            <button type="button" class="btn btn-primary font-weight-bold shadow-sm mr-2" onclick="window.print();">
+                                <i class="fas fa-print mr-1"></i> Print Report
+                            </button>
+                            <button type="button" class="btn btn-success font-weight-bold shadow-sm" onclick="exportMainReportCSV();">
+                                <i class="fas fa-file-excel mr-1"></i> Download Excel
+                            </button>
+                        </div>
                     </div>
                     <!-- end row -->
                 </div>
@@ -28,7 +65,7 @@
                             @TempData["PayoutReport"]
 
                         </h6>
-                        <div class="row">
+                        <div class="row no-print">
 
                             <div class="col-xl-3 col-lg col-md-3 col-sm-3 col-12">
                                 <div class="form-group">
@@ -59,8 +96,8 @@
 
 
                         <div class="row gutters table-responsive">
-                            <table id="example23" class="table table-bordered">
-                                <thead>
+                            <table id="tblMainPayout" class="table table-bordered table-striped">
+                                <thead class="bg-light">
                                     <tr>
                                         <th>Sr No.</th>
                                         <th>Login Id</th>
@@ -68,7 +105,7 @@
                                         <th>Payout No</th>
                                         <th>Closing Date</th>
                                         <th>Direct Income</th>
-                                        @if (Session["CommissionType"].ToString() == "Level")
+                                        @if (Session["CommissionType"] != null && Session["CommissionType"].ToString() == "Level")
                                         {
                                             <th>Level Income</th>
                                         }
@@ -76,46 +113,48 @@
                                         <th>Other Income</th>
 
                                         <th>Gross Amount</th>
-                                        <th>TDS Amount</th>
-                                        <th>Admin Charges</th>
+                                        <th class="text-danger">Admin Charges (-2%)</th>
+                                        <th class="text-danger">TDS Amount (-2%)</th>
 
-                                        <th>NET Payable Amount</th>
-
+                                        <th class="text-success font-weight-bold">NET Payable Amount</th>
+                                        <th class="no-print">Action / Customer Details</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @if (Model != null)
+                                    @if (Model != null && Model.payoutData != null && Model.payoutData.Rows.Count > 0)
                                     {
-                                        if (Model.payoutData != null)
+                                        int j = 1;
+                                        for (int i = 0; i <= Model.payoutData.Rows.Count - 1; i++)
                                         {
-                                            if (Model.payoutData.Rows.Count > 0)
-                                            {
-                                                int j = 1;
-                                                for (int i = 0; i <= Model.payoutData.Rows.Count - 1; i++)
+                                            <tr class="text-left">
+                                                <td>@j</td>
+
+                                                <td>@Model.payoutData.Rows[i]["LoginId"].ToString()</td>
+                                                <td>@Model.payoutData.Rows[i]["FirstName"].ToString()</td>
+                                                <td>
+                                                    <a href="javascript:void(0)" class="text-primary font-weight-bold" onclick="openPayoutModal('@Model.payoutData.Rows[i]["LoginId"].ToString()', '@Model.payoutData.Rows[i]["PayoutNo"].ToString()'); return false;">
+                                                        <u>@Model.payoutData.Rows[i]["PayoutNo"].ToString()</u>
+                                                    </a>
+                                                </td>
+                                                <td>@Model.payoutData.Rows[i]["ClosingDate"].ToString()</td>
+                                                <td>Rs. @Model.payoutData.Rows[i]["DirectAmount"].ToString()</td>
+                                                @if (Session["CommissionType"] != null && Session["CommissionType"].ToString() == "Level")
                                                 {
-                                                    <tr class="text-left">
-                                                        <td>@j</td>
-
-                                                        <td>@Model.payoutData.Rows[i]["LoginId"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["FirstName"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["PayoutNo"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["ClosingDate"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["DirectAmount"].ToString()</td>
-                                                        @if (Session["CommissionType"].ToString() == "Level")
-                                                        {
-                                                            <td>@Model.payoutData.Rows[i]["LevelIncome"].ToString()</td>
-                                                        }
-                                                        <td>@Model.payoutData.Rows[i]["DifferenceIncome"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["OtherIncome"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["GrossAmount"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["TDSAmount"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["AdminCharges"].ToString()</td>
-                                                        <td>@Model.payoutData.Rows[i]["NetAmount"].ToString()</td>
-                                                    </tr>
-                                                    j++;
+                                                    <td>Rs. @Model.payoutData.Rows[i]["LevelIncome"].ToString()</td>
                                                 }
-                                            }
-
+                                                <td>Rs. @Model.payoutData.Rows[i]["DifferenceIncome"].ToString()</td>
+                                                <td>Rs. @Model.payoutData.Rows[i]["OtherIncome"].ToString()</td>
+                                                <td class="font-weight-bold">Rs. @Model.payoutData.Rows[i]["GrossAmount"].ToString()</td>
+                                                <td class="text-danger font-weight-bold">Rs. @Model.payoutData.Rows[i]["AdminCharges"].ToString()</td>
+                                                <td class="text-danger font-weight-bold">Rs. @Model.payoutData.Rows[i]["TDSAmount"].ToString()</td>
+                                                <td><strong class="text-success" style="font-size:15px;">Rs. @Model.payoutData.Rows[i]["NetAmount"].ToString()</strong></td>
+                                                <td class="no-print">
+                                                    <button type="button" class="btn btn-sm btn-success font-weight-bold shadow-sm" onclick="openPayoutModal('@Model.payoutData.Rows[i]["LoginId"].ToString()', '@Model.payoutData.Rows[i]["PayoutNo"].ToString()'); return false;">
+                                                        <i class="fas fa-users mr-1"></i> View All Customers
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            j++;
                                         }
                                     }
                                 </tbody>
@@ -129,18 +168,241 @@
     </div>
 }
 
-<script src="../../Scripts/jquery-1.10.2.min.js"></script>
+<!-- Custom Payout Customer Breakdown Modal (With Booked Sq. Ft.) -->
+<div id="payoutModalCustom" style="display: none; position: fixed; z-index: 999999; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.65); backdrop-filter: blur(4px);">
+    <div style="background-color: #fff; margin: 2% auto; padding: 0; border-radius: 12px; max-width: 960px; width: 94%; box-shadow: 0 15px 35px rgba(0,0,0,0.4); overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+            <h5 style="margin: 0; font-weight: 600; font-size: 18px;">
+                <i class="fas fa-users" style="margin-right: 8px;"></i> Customer Payout Breakdown (Payout No: <span id="modalPayoutNo"></span>)
+            </h5>
+            <button type="button" onclick="closePayoutModal()" style="background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; line-height: 1; outline: none;">&times;</button>
+        </div>
+        <div style="padding: 20px; max-height: 70vh; overflow-y: auto;">
+            <div class="table-responsive">
+                <table id="tblPayoutCustomers" class="table table-bordered table-striped table-hover mb-0">
+                    <thead style="background-color: #f8f9fa;">
+                        <tr>
+                            <th>Sr No.</th>
+                            <th>Customer ID</th>
+                            <th>Customer Name</th>
+                            <th>Plot Details</th>
+                            <th>Booked Area (Sq. Ft.)</th>
+                            <th>Commission Rate</th>
+                            <th>Commission Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Ajax populated -->
+                    </tbody>
+                    <tfoot style="background-color: #f8f9fa; font-weight: bold;" id="tfootTotal">
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div style="background-color: #f8f9fa; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #dee2e6;">
+            <div>
+                <button type="button" class="btn btn-primary btn-sm font-weight-bold mr-2" onclick="printModalStatement();">
+                    <i class="fas fa-print mr-1"></i> Print Customer Statement
+                </button>
+                <button type="button" class="btn btn-success btn-sm font-weight-bold" onclick="exportModalCSV();">
+                    <i class="fas fa-file-excel mr-1"></i> Download Excel (CSV)
+                </button>
+            </div>
+            <button type="button" class="btn btn-secondary px-4 font-weight-bold" onclick="closePayoutModal()">Close</button>
+        </div>
+    </div>
+</div>
 
 <script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
 <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.12.0/themes/smoothness/jquery-ui.css">
+
 <script>
+    if (typeof jQuery !== 'undefined') {
+        $(document).ready(function() {
+            if ($('#FromDate').length) {
+                $('#FromDate').datepicker({ dateFormat: 'dd/mm/yy' });
+            }
+            if ($('#ToDate').length) {
+                $('#ToDate').datepicker({ dateFormat: 'dd/mm/yy' });
+            }
+        });
+    }
 
-    $('#FromDate').datepicker({
-        dateFormat: 'dd/mm/yy',
-    });
-    $('#ToDate').datepicker({
-        dateFormat: 'dd/mm/yy',
-    });
+    function openPayoutModal(loginId, payoutNo) {
+        document.getElementById('modalPayoutNo').innerText = payoutNo;
+        document.getElementById('payoutModalCustom').style.display = 'block';
+
+        $('#tblPayoutCustomers tbody').html('<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i><br/><span style="font-weight:600; color:#555;">Loading customer details...</span></td></tr>');
+        $('#tfootTotal').html('');
+
+        $.ajax({
+            url: '/Associate/GetPayoutDetails',
+            type: 'GET',
+            data: { LoginId: loginId, Payout: payoutNo },
+            success: function (data) {
+                var html = '';
+                var totalComm = 0;
+                var totalArea = 0;
+
+                if (data && data.length > 0) {
+                    $.each(data, function (i, item) {
+                        var amount = parseFloat(item.Amount) || 0;
+                        var area = parseFloat(item.PlotArea) || 0;
+                        totalComm += amount;
+                        totalArea += area;
+
+                        var sqftText = area > 0 ? area.toLocaleString('en-IN') + ' Sq. Ft.' : '-';
+
+                        html += '<tr>' +
+                            '<td>' + (i + 1) + '</td>' +
+                            '<td><span class="badge badge-secondary" style="font-size:12px; padding:6px 10px;">' + item.LoginId + '</span></td>' +
+                            '<td><strong>' + item.Name + '</strong></td>' +
+                            '<td>' + item.PlotNumber + '</td>' +
+                            '<td><span class="badge badge-info" style="font-size:12px; padding:6px 10px;">' + sqftText + '</span></td>' +
+                            '<td><span class="badge badge-success" style="font-size:12px; padding:6px 10px;">' + item.IncomeType + '</span></td>' +
+                            '<td class="text-success font-weight-bold" style="font-size:14px;">Rs. ' + amount.toLocaleString('en-IN') + '</td>' +
+                            '</tr>';
+                    });
+
+                    var footHtml = '<tr>' +
+                        '<td colspan="3" class="text-right"><strong>Total Customers: ' + data.length + '</strong></td>' +
+                        '<td><strong>Total Booked Area: ' + totalArea.toLocaleString('en-IN') + ' Sq. Ft.</strong></td>' +
+                        '<td colspan="2" class="text-right"><strong>Total Commission:</strong></td>' +
+                        '<td class="text-success font-weight-bold" style="font-size:16px;">Rs. ' + totalComm.toLocaleString('en-IN') + '</td>' +
+                        '</tr>';
+                    $('#tfootTotal').html(footHtml);
+                } else {
+                    html = '<tr><td colspan="7" class="text-center text-danger py-3">No customer details found for this payout.</td></tr>';
+                }
+                $('#tblPayoutCustomers tbody').html(html);
+            },
+            error: function () {
+                $('#tblPayoutCustomers tbody').html('<tr><td colspan="7" class="text-center text-danger py-3">Error fetching customer payout details.</td></tr>');
+            }
+        });
+    }
+
+    function closePayoutModal() {
+        document.getElementById('payoutModalCustom').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        var modal = document.getElementById('payoutModalCustom');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    };
+
+    function printModalStatement() {
+        var payoutNo = $('#modalPayoutNo').text();
+        var tableHtml = document.getElementById('tblPayoutCustomers').outerHTML;
+
+        var printWin = window.open('', '', 'width=950,height=750');
+        printWin.document.write('<html><head><title>Payout Statement - Payout No. ' + payoutNo + '</title>');
+        printWin.document.write('<link rel="stylesheet" href="/assets/css/bootstrap.min.css">');
+        printWin.document.write('<style>');
+        printWin.document.write('body { font-family: Arial, sans-serif; padding: 25px; color: #222; }');
+        printWin.document.write('.header { text-align: center; margin-bottom: 25px; border-bottom: 3px solid #1e3c72; padding-bottom: 12px; }');
+        printWin.document.write('.header h2 { margin: 0; color: #1e3c72; font-weight: bold; font-size: 24px; }');
+        printWin.document.write('.header p { margin: 6px 0 0 0; color: #444; font-size: 14px; }');
+        printWin.document.write('.table { width: 100%; margin-top: 15px; border-collapse: collapse; }');
+        printWin.document.write('.table th, .table td { border: 1px solid #ccc; padding: 9px; text-align: left; font-size: 13px; }');
+        printWin.document.write('.table th { background-color: #f1f4f9; font-weight: bold; }');
+        printWin.document.write('.text-right { text-align: right; }');
+        printWin.document.write('.text-success { color: #28a745; }');
+        printWin.document.write('.badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; }');
+        printWin.document.write('</style></head><body>');
+
+        printWin.document.write('<div class="header">');
+        printWin.document.write('<h2>ANANTJIT INFRAWORLD REALESTATE</h2>');
+        printWin.document.write('<p><strong>ASSOCIATE PAYOUT CUSTOMER BREAKDOWN STATEMENT</strong></p>');
+        printWin.document.write('<p>Payout No: <strong>' + payoutNo + '</strong> | Rate: <strong>Rs. 20 / Sq. Ft.</strong> | Generated On: <strong>' + new Date().toLocaleDateString('en-IN') + '</strong></p>');
+        printWin.document.write('</div>');
+
+        printWin.document.write(tableHtml);
+
+        printWin.document.write('<div style="margin-top: 50px; display: flex; justify-content: space-between; font-size: 13px;">');
+        printWin.document.write('<div><strong>Prepared By:</strong> System Auto-Generated</div>');
+        printWin.document.write('<div><strong>Authorized Signatory:</strong> ________________________</div>');
+        printWin.document.write('</div>');
+
+        printWin.document.write('</body></html>');
+        printWin.document.close();
+        printWin.focus();
+        setTimeout(function () {
+            printWin.print();
+            printWin.close();
+        }, 500);
+    }
+
+    function exportModalCSV() {
+        var payoutNo = $('#modalPayoutNo').text();
+        var csv = [];
+        csv.push(['ANANTJIT INFRAWORLD REALESTATE - PAYOUT BREAKDOWN STATEMENT']);
+        csv.push(['Payout No: ' + payoutNo, 'Rate: Rs. 20/SqFt', 'Date: ' + new Date().toLocaleDateString('en-IN')]);
+        csv.push([]);
+        csv.push(['Sr No.', 'Customer ID', 'Customer Name', 'Plot Details', 'Booked Area (Sq. Ft.)', 'Commission Rate', 'Commission Amount']);
+
+        $('#tblPayoutCustomers tbody tr').each(function () {
+            var row = [];
+            $(this).find('td').each(function () {
+                var text = $(this).text().trim().replace(/Rs. /g, '').replace(/,/g, '');
+                row.push('"' + text + '"');
+            });
+            if (row.length > 0) {
+                csv.push(row.join(','));
+            }
+        });
+
+        $('#tblPayoutCustomers tfoot tr').each(function () {
+            var row = [];
+            $(this).find('td').each(function () {
+                var text = $(this).text().trim().replace(/Rs. /g, '').replace(/,/g, '');
+                row.push('"' + text + '"');
+            });
+            if (row.length > 0) {
+                csv.push(row.join(','));
+            }
+        });
+
+        var csvString = csv.join('\n');
+        var blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        var link = document.createElement('a');
+        var url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'Payout_Statement_No_' + payoutNo + '.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function exportMainReportCSV() {
+        var csv = [];
+        csv.push(['ANANTJIT INFRAWORLD REALESTATE - ASSOCIATE PAYOUT REPORT']);
+        csv.push(['Generated On: ' + new Date().toLocaleDateString('en-IN')]);
+        csv.push([]);
+        
+        $('#tblMainPayout tr').each(function () {
+            var row = [];
+            $(this).find('th:not(.no-print), td:not(.no-print)').each(function () {
+                var text = $(this).text().trim().replace(/Rs. /g, '').replace(/,/g, '');
+                row.push('"' + text + '"');
+            });
+            if (row.length > 0) {
+                csv.push(row.join(','));
+            }
+        });
+
+        var csvString = csv.join('\n');
+        var blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        var link = document.createElement('a');
+        var url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'Associate_Payout_Report.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
 </script>
-
-

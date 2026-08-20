@@ -1,12 +1,12 @@
 /* Premium Content Design System */
 
 :root {
-    --primary-gradient: linear-gradient(135deg, #b7865d 0%, #8e6645 100%);
-    --accent-gradient: linear-gradient(135deg, #d4a373 0%, #b7865d 100%);
+    --primary-gradient: linear-gradient(135deg, #be0219 0%, #7d0110 100%);
+    --accent-gradient: linear-gradient(135deg, #e03148 0%, #be0219 100%);
     --card-bg: #ffffff;
     --input-bg: #fdfdfd;
     --input-border: #e0e0e0;
-    --input-focus: #b7865d;
+    --input-focus: #be0219;
     --text-main: #333333;
     --text-muted: #666666;
     --border-radius: 15px;
@@ -17,7 +17,7 @@
 /* Global Content Wrapper */
 .content-body {
     padding: 30px;
-    background-color: #fff9f0;
+    background-color: #f3f4f6;
     background-image: radial-gradient(#d1d5db 0.5px, transparent 0.5px);
     background-size: 20px 20px;
     min-height: calc(100vh - 140px);
@@ -133,15 +133,15 @@ textarea.form-control {
 }
 
 .form-control:focus {
-    border-color: #b7865d !important;
+    border-color: var(--input-focus) !important;
     background-color: #fff !important;
-    box-shadow: 0 0 0 4px rgba(106, 27, 154, 0.08) !important;
+    box-shadow: 0 0 0 4px rgba(190, 2, 25, 0.08) !important;
 }
 
 /* Custom Checkbox/Radio if needed */
 input[type="checkbox"],
 input[type="radio"] {
-    accent-color: #b7865d;
+    accent-color: var(--input-focus);
 }
 
 /* Header & Breadcrumb Refinement */
@@ -160,7 +160,7 @@ input[type="radio"] {
 }
 
 .breadcrumb-container .active {
-    color: #b7865d !important;
+    color: var(--input-focus) !important;
     font-weight: 600 !important;
 }
 
@@ -224,7 +224,7 @@ select.form-control {
     display: block !important;
     width: 100% !important;
     scrollbar-width: auto;
-    scrollbar-color: #b7865d #f8fafc;
+    scrollbar-color: var(--input-focus) #f8fafc;
 }
 
 /* Custom Horizontal Scrollbar for Modern Browsers */
@@ -241,7 +241,7 @@ select.form-control {
 }
 
 .table-responsive::-webkit-scrollbar-thumb {
-    background: #b7865d !important;
+    background: var(--input-focus) !important;
     /* Solid color for better visibility */
     border-radius: 10px;
     border: 2px solid #f8fafc;
@@ -306,8 +306,8 @@ select.form-control {
 }
 
 .dt-button:hover {
-    border-color: #b7865d !important;
-    color: #b7865d !important;
+    border-color: var(--input-focus) !important;
+    color: var(--input-focus) !important;
     background: #f8fafc !important;
 }
 
@@ -340,7 +340,7 @@ select.form-control {
 }
 
 .paginate_button.current {
-    background: #b7865d !important;
+    background: var(--input-focus) !important;
     color: #fff !important;
 }
 
@@ -470,10 +470,10 @@ textarea.form-control {
 }
 
 .step-item.active .step-counter {
-    border-color: #b7865d;
-    background: #b7865d;
+    border-color: var(--input-focus);
+    background: var(--input-focus);
     color: #fff;
-    box-shadow: 0 0 0 5px rgba(106, 27, 154, 0.15);
+    box-shadow: 0 0 0 5px rgba(190, 2, 25, 0.15);
 }
 
 .step-item.completed .step-counter {
@@ -491,7 +491,7 @@ textarea.form-control {
 }
 
 .step-item.active .step-name {
-    color: #b7865d;
+    color: var(--input-focus);
 }
 
 .wizard-card {
@@ -546,7 +546,7 @@ textarea.form-control {
 
 /* Multi-Card Registration Styles */
 .card-header-premium {
-    background: linear-gradient(135deg, #b7865d 0%, #8e6645 100%);
+    background: var(--primary-gradient);
     color: white;
     padding: 15px 20px;
     font-weight: 600;
@@ -556,7 +556,7 @@ textarea.form-control {
 }
 
 .card-header-premium.secondary {
-    background: linear-gradient(135deg, #d4a373 0%, #b7865d 100%);
+    background: var(--accent-gradient);
 }
 
 .profile-upload-container {
@@ -601,13 +601,13 @@ textarea.form-control {
 }
 
 .developer-link {
-    color: #b7865d !important;
+    color: var(--input-focus) !important;
     font-weight: 600 !important;
     text-decoration: none !important;
     transition: all 0.3s ease !important;
 }
 
 .developer-link:hover {
-    color: #3949ab !important;
+    color: #a61c20 !important;
     text-decoration: underline !important;
 }

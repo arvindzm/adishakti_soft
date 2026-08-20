@@ -1,178 +1,366 @@
-@model RealEstateRegalSpace.Models.Reports
+﻿@model RealEstateRegalSpace.Models.Reports
 
 @{
-    ViewBag.Title = "PrintLedger";
     Layout = null;
 }
 
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 <head>
-    <title>Print Ledger</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Financial Statement Ledger - ANANTJIT INFRAWORLD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/all.min.css">
+    
     <style>
-        table, th, td {
-            font-size: medium;
-            /*border: 1px solid black;*/
-            border-collapse: collapse;
+        :root {
+            --primary: #be0219;
+            --dark: #000000;
+            --border: #1a1a1a;
+            --light-bg: #f9f9f9;
         }
 
-        th, td {
-            font-size: medium;
-            padding: 5px;
+        @@page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            color: #1a1a1a;
+            line-height: 1.5;
+        }
+
+        .no-print-zone {
+            background: #fff;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .btn-print {
+            background: #be0219;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 16px;
+            text-transform: uppercase;
+        }
+
+        .receipt-container {
+            width: 210mm;
+            margin: 0 auto;
+        }
+
+        .receipt-box {
+            background: #fff;
+            border: 4px double var(--border);
+            padding: 40px;
+            position: relative;
+            width: 200mm;
+            margin: 20px auto;
+            height: auto;
+            min-height: 280mm;
+            overflow: visible;
+            display: block;
+        }
+
+        /* Header Layout */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .logo-box {
+            width: 120px;
+        }
+
+        .logo-box img {
+            width: 110px;
+            height: auto;
+        }
+
+        .company-header {
+            text-align: center;
+        }
+
+        .company-header h1 {
+            margin: 0;
+            color: #be0219;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .company-header p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .receipt-title-box {
+            background: #ffe3e3;
+            color: #000000;
+            text-align: center;
+            padding: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #ffccd5;
+        }
+
+        .receipt-title-box h2 {
+            margin: 0;
+            font-size: 15px;
+            letter-spacing: 5px;
+            font-weight: 700;
+        }
+
+        /* Information Section Table */
+        .section-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .section-table th {
+            background: #eee;
+            text-align: left;
+            padding: 8px 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            border: 1px solid var(--border);
+        }
+
+        .section-table td {
+            padding: 8px 15px;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            font-weight: 700;
+        }
+
+        .section-header {
+            background: #f0f0f0;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 6px 15px;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            text-transform: uppercase;
+        }
+
+        /* Ledger Table */
+        .ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .ledger-table th {
+            background: #f8f8f8;
+            padding: 10px;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        .ledger-table td {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .total-row {
+            background: #eee;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        /* Footer Layout */
+        .footer-wrap {
+            margin-top: 40px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+        }
+
+        .sign-area {
+            text-align: center;
+            width: 250px;
+        }
+
+        .sign-line {
+            border-top: 1px solid #000;
+            margin-top: 80px;
+            padding-top: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .conditions {
+            margin-top: 40px;
+            font-size: 11.5px;
+            color: #333;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        @@media print {
+            body { 
+                background: white !important; 
+                margin: 0;
+                padding: 0;
+            }
+            .no-print-zone { display: none !important; }
+            .receipt-container { margin: 0; width: 100%; }
+            .receipt-box { 
+                border: 4px double #000; 
+                margin: 0;
+                width: 100%;
+                height: auto !important;
+                min-height: 100%;
+                page-break-after: avoid;
+                overflow: visible !important;
+            }
         }
     </style>
-
 </head>
 <body>
-    <div style="border:3px solid #a20e0e;padding-left:10px;padding-right:10px;">
-        <table style="border: 0px none black;">
-            <tr style="border: 0px none black;">
-                <td style="border: 0px none black;">
-                    <img src="/AdminPanelCss/img/logo-dark.png" style="width:100px" />
-                </td>
-                <td style="border: 0px none black;"></td>
 
-                <td style="border: 0px none black;">
-                    <h1 style="color:#a20e0e">CRYSTAL STAR INFRA DEVELOPERS .</h1>
-
-                </td>
-            </tr>
-
-        </table>
-        <br />
-
-      
-
-     
-       
-        <table style="width: 100%;" class="table table-striped">
-            <tr>
-
-                <td style="border: 1px solid black;"><b> Customer Name:    </b>@ViewBag.Name</td>
-                <td style="border: 1px solid black;"><b>Login Id:    </b>@ViewBag.LoginId</td>
-               
-            </tr>
-            <tr>
-                <td style="border: 1px solid black;"><b>Site Name :    </b>@ViewBag.SiteName</td>
-                <td style="border: 1px solid black;"><b> Plot No:    </b>@ViewBag.PlotNumber</td>
-            </tr>
-            
-            <tr>
-                <td style="border: 1px solid black;"><b>Area:     </b>@ViewBag.TotalArea </td>
-                <td style="border: 1px solid black;"><b>Plot Rate :     </b>@ViewBag.PlotRate /-</td>
-               
-            </tr>
-            <tr>
-                <td style="border: 1px solid black;"><b>Plot Amount:     </b>@ViewBag.PlotAmount /-</td>
-                <td style="border: 1px solid black;"><b>PLC(%):     </b>@ViewBag.PLCPerc </td>
-            </tr>
-            <tr>
-                
-                <td style="border: 1px solid black;" colspan="4"><b>Total Amount :     </b>@ViewBag.NetPlotAmount</td>
-            </tr>
-           
-            
-
-
-
-        </table>
-
-        <br />
-        
-
-
-        <table style="width: 100%;text-align:center">
-            <thead>
-                <tr>
-                    <th style="border: 1px solid black;">Sr No</th>
-                    <th style="border: 1px solid black;">Date</th>
-                    <th style="border: 1px solid black;">Particular</th>
-                    <th style="text-align:right;border: 1px solid black;">Plot Amount</th>
-                    <th style="text-align:right;border: 1px solid black;">Paid Amount</th>
-
-
-                    <th style="text-align:right;border: 1px solid black;">Balance</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model != null)
-                {
-                    if (Model.paymentDetails != null)
-                    {
-                        int j = 1;
-                        if (Model.paymentDetails.Rows.Count > 0)
-                        {
-                            for (int i = 0; i <= Model.paymentDetails.Rows.Count - 1; i++)
-                            {
-                                <tr class="text-left">
-                                    <td style="border: 1px solid black;">@j</td>
-                                    <td style="border: 1px solid black;">
-                                        @Model.paymentDetails.Rows[i]["TransactionDate"].ToString()
-                                    </td>
-                                    <td style="border: 1px solid black;">
-                                        @Model.paymentDetails.Rows[i]["Particular"].ToString()
-                                    </td>
-                                    <td style="text-align:right;border: 1px solid black;">
-                                        @Model.paymentDetails.Rows[i]["NetPlotAmount"].ToString()
-                                    </td>
-                                    <td style="text-align:right;border: 1px solid black;">
-                                        @Model.paymentDetails.Rows[i]["PaidAmount"].ToString()
-                                    </td>
-                                    <td style="text-align:right;border: 1px solid black;">
-                                        @Model.paymentDetails.Rows[i]["Balance"].ToString()
-                                    </td>
-
-                                </tr>
-                                j++;
-                            }
-                        }
-
-                    }
-                }
-
-            </tbody>
-            <tfoot>
-                <tr>
-
-                    <th style="border: 1px solid black;"></th>
-                    <th style="border: 1px solid black;"></th>
-                    <th style="border: 1px solid black;">Total</th>
-                    <th style="text-align:right;border: 1px solid black">@ViewBag.TotalPlotAmount</th>
-                    <th style="text-align:right;border: 1px solid black">@ViewBag.TotalPaidAmount</th>
-                    <th style="text-align:right;border: 1px solid black">@ViewBag.TotalBalance</th>
-                </tr>
-            </tfoot>
-
-        </table>
-        <br />
-        <br />
-        <br />
-        <br />
-        <table style="width:100%;text-align:right">
-            <tr>
-                <td></td>
-                <td>Authorized Signatory</td>
-            </tr>
-        </table>
-        <br />
-        <table style="width:100%;background:#a20e0e;color:white;">
-            <tr>
-                <td style="text-align:center">
-                    @RealEstateRegalSpace.Models.Common.SoftwareDetails.CompanyAddress
-                </td>
-            </tr>
-        </table>
-        <br />
-        <br />
-
+    <div class="no-print-zone">
+        <button class="btn-print" onclick="window.print();">
+            <i class="fas fa-print"></i> Print Financial Statement
+        </button>
     </div>
 
-    <p style="page-break-after: always;">&nbsp;</p>
+    <div class="receipt-container">
+        <div class="receipt-box">
+            
+            <table class="header-table">
+                <tr>
+                    <td class="logo-box">
+                        <img src="/files/assets/images/logo-black.png" alt="Company Logo">
+                    </td>
+                    <td class="company-header">
+                        <h1>ANANTJIT INFRAWORLD</h1>
+                        <p><strong>Corporate Office:</strong> N.D.S Tower, Below State Bank of India Rajendra Nagar, Gorakhpur (Uttar Pradesh)</p>
+                        <p><strong>Contact:</strong> +91 7239016666, +91 9129934344, +91 7239036666 | <strong>Email:</strong> anantjitinfraworld@gmail.com</p>
+                        <p><strong>Website:</strong> www.anantjitinfra.com</p>
+                    </td>
+                </tr>
+            </table>
 
+            <div class="receipt-title-box">
+                <h2>CUSTOMER FINANCIAL STATEMENT LEDGER</h2>
+            </div>
 
-    
-   
+            <div class="section-header">Customer Profile Details</div>
+            <table class="section-table">
+                <tr>
+                    <th width="20%">Customer Name</th>
+                    <td width="30%">@ViewBag.Name</td>
+                    <th width="20%">Login ID</th>
+                    <td width="30%">@ViewBag.LoginId</td>
+                </tr>
+            </table>
+
+            <div class="section-header">Plot & Pricing Information</div>
+            <table class="section-table">
+                <tr>
+                    <th width="20%">Project Name</th>
+                    <td width="30%">@ViewBag.SiteName</td>
+                    <th width="20%">Unit / Plot No.</th>
+                    <td width="30%">@ViewBag.PlotNumber</td>
+                </tr>
+                <tr>
+                    <th>Plot Area</th>
+                    <td>@(ViewBag.TotalArea != null ? ViewBag.TotalArea.ToString().Replace("Sq/Ft", "").Replace("Sqft", "").Replace("Sq. Ft.", "").Trim() : "") Sq. Ft.</td>
+                    <th>Plot Rate</th>
+                    <td>Rs. @Convert.ToDouble(ViewBag.PlotRate).ToString("0.00") / Sq. Ft.</td>
+                </tr>
+                <tr>
+                    <th>Base Plot Value</th>
+                    <td>Rs. @Convert.ToDouble(ViewBag.PlotAmount).ToString("0.00")</td>
+                    <th>PLC Charges (%)</th>
+                    <td>@ViewBag.PLCPerc %</td>
+                </tr>
+                <tr>
+                    <th>Total Property Cost</th>
+                    <td colspan="3" class="text-primary" style="font-size: 14px;">Rs. @Convert.ToDouble(ViewBag.NetPlotAmount).ToString("0.00")</td>
+                </tr>
+            </table>
+
+            <div class="section-header">Transaction Statement Ledger</div>
+            <table class="ledger-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: center; width: 8%;">Sr No</th>
+                        <th style="text-align: center; width: 15%;">Date</th>
+                        <th>Particulars / Description</th>
+                        <th style="text-align: right; width: 18%;">Plot Value (Dr)</th>
+                        <th style="text-align: right; width: 18%;">Amount Paid (Cr)</th>
+                        <th style="text-align: right; width: 18%;">Balance Due</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.paymentDetails != null && Model.paymentDetails.Rows.Count > 0)
+                    {
+                        int j = 1;
+                        for (int i = 0; i < Model.paymentDetails.Rows.Count; i++)
+                        {
+                            <tr>
+                                <td align="center">@j</td>
+                                <td align="center">@Model.paymentDetails.Rows[i]["TransactionDate"].ToString()</td>
+                                <td>@Model.paymentDetails.Rows[i]["Particular"].ToString()</td>
+                                <td align="right">Rs. @Convert.ToDouble(Model.paymentDetails.Rows[i]["NetPlotAmount"]).ToString("0.00")</td>
+                                <td align="right" class="text-success font-weight-bold">Rs. @Convert.ToDouble(Model.paymentDetails.Rows[i]["PaidAmount"]).ToString("0.00")</td>
+                                <td align="right" class="font-weight-bold">Rs. @Convert.ToDouble(Model.paymentDetails.Rows[i]["Balance"]).ToString("0.00")</td>
+                            </tr>
+                            j++;
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="3" align="right">Cumulative Totals:</td>
+                        <td align="right">Rs. @Convert.ToDouble(ViewBag.TotalPlotAmount).ToString("0.00")</td>
+                        <td align="right" class="text-success">Rs. @Convert.ToDouble(ViewBag.TotalPaidAmount).ToString("0.00")</td>
+                        <td align="right" class="text-danger">Rs. @Convert.ToDouble(ViewBag.TotalBalance).ToString("0.00")</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="footer-wrap">
+                <div class="stamp-area" style="width: 70px; height: 90px; border: 1px dashed #666; text-align: center; font-size: 9px; padding-top: 35px; color: #888; margin-right: auto;">
+                    AFFIX<br>REVENUE<br>STAMP
+                </div>
+                <div class="sign-area">
+                    <p style="margin-bottom: 20px; font-weight: 800; font-size: 13px; color: #be0219;">For ANANTJIT INFRAWORLD</p>
+                    <div class="sign-line">Authorised Signatory</div>
+                </div>
+            </div>
+
+            <div class="conditions">
+                <p style="font-size: 10px; margin-top: 10px; color: #666; text-align: center;">THIS IS A SYSTEM GENERATED STATEMENT, HENCE DOES NOT REQUIRE ANY PHYSICAL SIGNATURE / SEAL.</p>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
-

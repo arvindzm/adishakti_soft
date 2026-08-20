@@ -73,13 +73,16 @@ namespace RealEstateRegalSpace.Models
                 {
                     foreach (DataRow r in dsHeader.Tables[0].Rows)
                     {
-                        Home obj = new Home();
-
-                        obj.MenuId = r["PK_FormTypeId"].ToString();
-                        obj.MenuName = r["FormType"].ToString();
-                        obj.Url = r["Url"].ToString();
-                        obj.Icons = r["Icon"].ToString();
-                        lstmenu.Add(obj);
+                        string menuId = r["PK_FormTypeId"].ToString();
+                        if (!lstmenu.Any(m => m.MenuId == menuId))
+                        {
+                            Home obj = new Home();
+                            obj.MenuId = menuId;
+                            obj.MenuName = r["FormType"].ToString();
+                            obj.Url = r["Url"].ToString();
+                            obj.Icons = r["Icon"].ToString();
+                            lstmenu.Add(obj);
+                        }
                     }
 
                     model.lstMenu = lstmenu;
